@@ -1,0 +1,178 @@
+.game-header ion-toolbar {
+  --background: linear-gradient(90deg, #78350f, #b45309);
+  --color: #fef3c7;
+}
+
+.level-badge {
+  display: inline-block;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.game-content {
+  --background: #0c0a09;
+  display: flex;
+  flex-direction: column;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px 10px 0;
+  flex-shrink: 0;
+}
+
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(145deg, #292524, #1c1917);
+  border: 2px solid #57534e;
+  border-radius: 12px;
+  padding: 6px 8px;
+  color: #fef3c7;
+}
+
+.hud-item .icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.hud-item .label {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a8a29e;
+}
+
+.hud-item strong {
+  font-size: 14px;
+}
+
+.hud-item.score {
+  border-color: #f59e0b;
+}
+
+.hud-item.danger {
+  border-color: #ef4444;
+}
+
+.hud-item.timer {
+  border-color: #38bdf8;
+}
+
+.game-frame {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px 12px;
+  min-height: 0;
+}
+
+.game-host {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 390 / 760;
+  max-height: 100%;
+  border: 3px solid #57534e;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px #78716c;
+  background: #1a1410;
+}
+
+.game-host canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.end-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 10, 9, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 20;
+  backdrop-filter: blur(4px);
+}
+
+.end-card {
+  width: min(100%, 360px);
+  border-radius: 20px;
+  padding: 24px 20px;
+  text-align: center;
+  color: #fef3c7;
+  border: 3px solid #57534e;
+  background: linear-gradient(180deg, #292524 0%, #1c1917 100%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.end-card.win {
+  border-color: #22c55e;
+}
+
+.end-card.lose {
+  border-color: #ef4444;
+}
+
+.end-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.end-card h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.end-card p {
+  margin: 0 0 16px;
+  color: #d6d3d1;
+  line-height: 1.4;
+}
+
+.final-score {
+  background: #0c0a09;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid #44403c;
+}
+
+.final-score span {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #a8a29e;
+  margin-bottom: 4px;
+}
+
+.final-score strong {
+  font-size: 28px;
+  color: #fbbf24;
+}
+
+.end-card ion-button {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+@media (max-width: 380px) {
+  .hud {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

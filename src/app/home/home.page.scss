@@ -1,0 +1,80 @@
+.home-content {
+  --background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+}
+
+.hero {
+  padding: 24px 20px 12px;
+  color: #f8fafc;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: #93c5fd;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin: 0;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.stats-card {
+  margin: 8px 16px 20px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+  color: #f8fafc;
+}
+
+.stats-card .label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.section-header {
+  padding: 0 20px 8px;
+  color: #f8fafc;
+}
+
+.section-header h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.section-header p {
+  margin: 0;
+  color: #94a3b8;
+}
+
+.level-list {
+  margin: 0 12px 12px;
+  background: transparent;
+}
+
+.level-list ion-item {
+  --background: rgba(15, 23, 42, 0.65);
+  --color: #f8fafc;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.play-button {
+  margin: 8px 16px 0;
+}

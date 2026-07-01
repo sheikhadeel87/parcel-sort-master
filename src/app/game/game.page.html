@@ -1,0 +1,76 @@
+<ion-header class="game-header">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Menu"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <span class="level-badge">LV {{ levelId }}</span>
+      Sorting Shift
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="game-content">
+  <div class="hud">
+    <div class="hud-item score">
+      <span class="icon">★</span>
+      <div>
+        <span class="label">Score</span>
+        <strong>{{ stats.score }}</strong>
+      </div>
+    </div>
+    <div class="hud-item">
+      <span class="icon">📦</span>
+      <div>
+        <span class="label">Sorted</span>
+        <strong>{{ stats.sorted }}/{{ stats.target }}</strong>
+      </div>
+    </div>
+    <div class="hud-item" [class.danger]="stats.mistakes > 0">
+      <span class="icon">✕</span>
+      <div>
+        <span class="label">Mistakes</span>
+        <strong>{{ stats.mistakes }}</strong>
+      </div>
+    </div>
+    <div class="hud-item timer" *ngIf="stats.timeLeftSec !== null">
+      <span class="icon">⏱</span>
+      <div>
+        <span class="label">Time</span>
+        <strong>{{ stats.timeLeftSec }}s</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-frame">
+    <div #gameHost class="game-host"></div>
+  </div>
+
+  <div class="end-overlay" *ngIf="levelEnded">
+    <div class="end-card" [class.win]="levelWon" [class.lose]="!levelWon">
+      <div class="end-icon">{{ levelWon ? '🎉' : '😅' }}</div>
+      <h2>{{ levelWon ? 'Shift Complete!' : 'Shift Failed' }}</h2>
+      <p>{{ endMessage }}</p>
+      <div class="final-score">
+        <span>Final Score</span>
+        <strong>{{ stats.score }}</strong>
+      </div>
+
+      <ion-button expand="block" shape="round" (click)="retryLevel()">
+        Try Again
+      </ion-button>
+      <ion-button expand="block" shape="round" fill="outline" (click)="goHome()">
+        Back to Warehouse
+      </ion-button>
+      <ion-button
+        *ngIf="levelWon"
+        expand="block"
+        shape="round"
+        color="success"
+        (click)="nextLevel()"
+      >
+        Next Shift →
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

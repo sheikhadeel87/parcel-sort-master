@@ -1,0 +1,65 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Parcel Sort Master</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="home-content">
+  <div class="hero">
+    <p class="eyebrow">Baggage to Boss</p>
+    <h1>Sort parcels. Build routes. Own the sky.</h1>
+    <p class="subtitle">
+      Start as a baggage boy with one parcel at a time. Sort correctly, earn coins,
+      and climb from local worker to cargo airline owner.
+    </p>
+  </div>
+
+  <div class="stats-card">
+    <div>
+      <span class="label">Coins</span>
+      <strong>{{ progress.coins }}</strong>
+    </div>
+    <div>
+      <span class="label">XP</span>
+      <strong>{{ progress.xp }}</strong>
+    </div>
+    <div>
+      <span class="label">Rank</span>
+      <strong>Baggage Boy</strong>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h2>Levels 1-5</h2>
+    <p>Learn basic sorting across Lahore, Karachi, and Islamabad.</p>
+  </div>
+
+  <ion-list lines="none" class="level-list">
+    <ion-item
+      *ngFor="let level of levels"
+      button
+      [disabled]="!isLevelUnlocked(level.id)"
+      (click)="startLevel(level.id)"
+      detail
+    >
+      <ion-label>
+        <h3>Level {{ level.id }}: {{ level.name }}</h3>
+        <p>Sort {{ level.parcelsToSort }} parcels</p>
+      </ion-label>
+      <ion-badge slot="end" color="success" *ngIf="isLevelCompleted(level.id)">
+        Done
+      </ion-badge>
+      <ion-badge slot="end" color="medium" *ngIf="!isLevelUnlocked(level.id)">
+        Locked
+      </ion-badge>
+    </ion-item>
+  </ion-list>
+
+  <ion-button expand="block" color="tertiary" (click)="startLevel(1)" class="play-button">
+    Start Level 1
+  </ion-button>
+
+  <ion-button expand="block" fill="clear" color="medium" (click)="resetProgress()">
+    Reset Progress
+  </ion-button>
+</ion-content>
