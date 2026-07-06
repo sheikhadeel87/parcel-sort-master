@@ -16,7 +16,7 @@
             <span class="wallet-icon">●</span><strong>{{ progress.coins | number }}</strong><span class="plus">+</span>
           </button>
           <button class="wallet gem-wallet" type="button" aria-label="Gems">
-            <span class="wallet-icon">◆</span><strong>{{ gems | number }}</strong><span class="plus">+</span>
+            <span class="wallet-icon">◆</span><strong>{{ progress.gems | number }}</strong><span class="plus">+</span>
           </button>
         </div>
 
@@ -59,7 +59,7 @@
       <button class="menu-card green" type="button"><span>📋</span><strong>CARGO<br>CONTRACTS</strong><em>1</em></button>
       <button class="menu-card cyan" type="button"><span>🌍</span><strong>WORLD<br>ROUTES</strong></button>
       <button class="menu-card orange" type="button"><span>🏢</span><strong>COMPANY</strong></button>
-      <button class="menu-card violet" type="button"><span>🧰</span><strong>SHOP</strong></button>
+      <button class="menu-card violet" type="button" (click)="openMarketplace()"><span>🧰</span><strong>SHOP</strong></button>
     </section>
 
     <section class="journey-card">
@@ -86,6 +86,6 @@
     <button type="button"><span>🌍</span><strong>ROUTES</strong></button>
     <button type="button"><span>📋</span><strong>CONTRACTS</strong></button>
     <button type="button"><span>👥</span><strong>CREW</strong><em>3</em></button>
-    <button type="button"><span>🛒</span><strong>STORE</strong></button>
+    <button type="button" (click)="openMarketplace()"><span>🛒</span><strong>STORE</strong></button>
   </nav>
 </ion-content>

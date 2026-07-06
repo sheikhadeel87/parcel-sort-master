@@ -15,6 +15,10 @@ const routes: Routes = [
     path: 'game',
     loadChildren: () => import('./game/game.module').then( m => m.GamePageModule)
   },
+  {
+    path: 'marketplace',
+    loadChildren: () => import('./marketplace/marketplace.module').then( m => m.MarketplacePageModule)
+  },
 ];
 
 @NgModule({

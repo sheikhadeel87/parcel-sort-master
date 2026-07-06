@@ -1,0 +1,172 @@
+<ion-content [fullscreen]="true" class="marketplace-content">
+  <main class="marketplace-shell">
+    <section class="top-hud">
+      <button class="profile-chip" type="button" aria-label="Player profile">
+        <span class="avatar">👷</span>
+        <span class="level-star">{{ playerLevel }}</span>
+        <span class="xp-block">
+          <strong>{{ displayXp | number }} / {{ nextLevelXp | number }} XP</strong>
+          <span class="progress-track"><i [style.width.%]="xpPercent"></i></span>
+        </span>
+      </button>
+
+      <div class="wallets">
+        <button class="wallet coin-wallet" type="button" aria-label="Coins">
+          <span class="wallet-icon">●</span>
+          <strong>{{ displayCoins | number }}</strong>
+          <span class="plus">+</span>
+        </button>
+        <button class="wallet gem-wallet" type="button" aria-label="Gems">
+          <span class="wallet-icon">◆</span>
+          <strong>{{ progress.gems | number }}</strong>
+          <span class="plus">+</span>
+        </button>
+      </div>
+
+      <button class="settings-btn" type="button" aria-label="Settings">⚙</button>
+    </section>
+
+    <header class="page-header">
+      <div class="title-block">
+        <span class="title-icon">🛒</span>
+        <div>
+          <h1>MARKETPLACE</h1>
+          <p>Buy gear, style, and business upgrades</p>
+        </div>
+      </div>
+      <button class="back-btn" type="button" aria-label="Go back" (click)="goBack()">←</button>
+    </header>
+
+    <section class="marketplace-body">
+      <aside class="look-panel">
+        <h2>CURRENT LOOK</h2>
+        <div class="character-stage">
+          <span class="platform"></span>
+          <span class="character">👷</span>
+        </div>
+        <button class="try-on-btn" type="button" (click)="tryOn()">
+          <span>👔</span><strong>TRY ON</strong>
+        </button>
+        <div class="next-unlock">
+          <small>Next unlock:</small>
+          <div class="unlock-row">
+            <span class="unlock-thumb">{{ nextUnlock.icon }}</span>
+            <div>
+              <strong>{{ nextUnlock.name }}</strong>
+              <em>at Lv {{ nextUnlock.unlockLevel }}</em>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="shop-panel">
+        <nav class="category-tabs" aria-label="Marketplace categories">
+          <button
+            *ngFor="let tab of tabs"
+            type="button"
+            [class.active]="activeCategory === tab.id"
+            (click)="setCategory(tab.id)"
+          >
+            <span>{{ tab.icon }}</span>
+            <strong>{{ tab.label }}</strong>
+          </button>
+        </nav>
+
+        <div class="purchase-toggles">
+          <label class="toggle-row" [class.on]="buyWithSalary">
+            <span>Buy with Salary</span>
+            <button type="button" role="switch" [attr.aria-checked]="buyWithSalary" (click)="buyWithSalary = !buyWithSalary; instantPurchase = !buyWithSalary">
+              <i></i>
+            </button>
+            <span class="toggle-icon coin">●</span>
+          </label>
+          <label class="toggle-row purple" [class.on]="instantPurchase">
+            <span>Instant Purchase</span>
+            <button type="button" role="switch" [attr.aria-checked]="instantPurchase" (click)="instantPurchase = !instantPurchase; buyWithSalary = !instantPurchase">
+              <i></i>
+            </button>
+            <span class="toggle-icon gem">◆</span>
+          </label>
+        </div>
+
+        <div class="item-grid">
+          <article
+            *ngFor="let item of filteredItems"
+            class="item-card"
+            [class.premium]="item.premium"
+            [class.locked]="isLocked(item)"
+            [class.selected]="selectedItemId === item.id"
+            (click)="selectItem(item)"
+          >
+            <div class="item-visual">
+              <span class="item-icon">{{ item.icon }}</span>
+              <span class="lock-badge" *ngIf="isLocked(item)">🔒</span>
+            </div>
+            <h3>{{ item.name }}</h3>
+            <p class="unlock-line" *ngIf="isLocked(item)">Unlock Lv {{ item.unlockLevel }}</p>
+            <p class="requirement" *ngIf="item.requirement">{{ item.requirement }}</p>
+            <span class="premium-tag" *ngIf="item.premiumLabel">{{ item.premiumLabel }}</span>
+            <div class="price-row">
+              <button class="price coin-price" type="button" [class.hidden]="instantPurchase && !buyWithSalary">
+                <span>●</span>{{ formatCoins(item.coinPrice) }}
+              </button>
+              <button class="price cash-price" type="button" [class.hidden]="buyWithSalary && !instantPurchase">
+                {{ formatCash(item.cashPrice) }}
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="promo-row">
+      <article class="boost-pack">
+        <span class="best-value">BEST VALUE!</span>
+        <span class="discount">-70%</span>
+        <div class="pack-body">
+          <span class="pack-hero">👷💎</span>
+          <div>
+            <h3>Worker Boost Pack</h3>
+            <ul>
+              <li>2,500 Gems</li>
+              <li>50,000 Coins</li>
+              <li>2h x2 Earnings</li>
+              <li>Ad Skip x10</li>
+            </ul>
+            <div class="pack-price">
+              <s>$19.99</s>
+              <strong>$5.99</strong>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="utility-cards">
+        <article class="utility-card preview-card">
+          <span>🔍</span>
+          <div>
+            <h4>Preview Mode</h4>
+            <p>Preview any item in action!</p>
+            <button type="button">PREVIEW</button>
+          </div>
+        </article>
+        <article class="utility-card benefits-card">
+          <span>🏆</span>
+          <div>
+            <h4>Equipped Benefits</h4>
+            <p>Equipped items give bonus performance!</p>
+            <button type="button">VIEW</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button type="button" (click)="goHome()"><span>⌂</span><strong>HOME</strong></button>
+    <button type="button"><span>🌍</span><strong>ROUTES</strong></button>
+    <button type="button"><span>📋</span><strong>CONTRACTS</strong></button>
+    <button type="button"><span>👥</span><strong>CREW</strong><em>3</em></button>
+    <button class="active" type="button"><span>🛒</span><strong>STORE</strong></button>
+  </nav>
+</ion-content>

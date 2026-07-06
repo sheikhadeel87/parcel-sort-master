@@ -9,8 +9,7 @@ import { GameProgressService, SavedProgress } from '../services/game-progress.se
   standalone: false,
 })
 export class HomePage implements OnInit {
-  progress: SavedProgress = { coins: 0, xp: 0, highestLevelUnlocked: 1, completedLevels: [] };
-  readonly gems = 25;
+  progress: SavedProgress = { coins: 0, xp: 0, gems: 25, highestLevelUnlocked: 1, completedLevels: [], levelStars: {}, ownedItems: [] };
   readonly nextLevelXp = 2000;
   readonly currentRank = 'BAGGAGE BOY';
   readonly nextRank = 'PARCEL HELPER';
@@ -26,6 +25,10 @@ export class HomePage implements OnInit {
 
   continueGame(): void {
     this.router.navigate(['/game', this.progress.highestLevelUnlocked]);
+  }
+
+  openMarketplace(): void {
+    this.router.navigate(['/marketplace']);
   }
 
   private refreshProgress(): void { this.progress = this.progressService.getProgress(); }

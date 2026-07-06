@@ -10,4 +10,6 @@ export const LAYOUT = {
   binY: 500,
   hintY: 318,
   statusY: 270,
+  dangerYellowStart: 0.65,
+  dangerRedStart: 0.85,
 } as const;

@@ -2,12 +2,6 @@ import Phaser from 'phaser';
 import { DestinationConfig } from '../models/level-config';
 import { GAME_HEIGHT, GAME_WIDTH, LAYOUT } from './game-layout';
 
-const CITY_CODES: Record<string, string> = {
-  lahore: 'LHR',
-  karachi: 'KHI',
-  islamabad: 'ISB',
-};
-
 const BIN_COLORS: Record<string, { dark: number; body: number; light: number }> = {
   lahore: { dark: 0x166b32, body: 0x239542, light: 0x62d266 },
   karachi: { dark: 0x074d96, body: 0x0874c9, light: 0x55a9f2 },
@@ -15,8 +9,19 @@ const BIN_COLORS: Record<string, { dark: number; body: number; light: number }> 
 };
 
 export function createWarehouseBackground(scene: Phaser.Scene): Phaser.GameObjects.Image {
+  const key = 'cargo-warehouse-bg';
+  if (!scene.textures.exists(key)) {
+    const g = scene.make.graphics({ x: 0, y: 0 });
+    g.fillGradientStyle(0x071426, 0x071426, 0x0a2448, 0x0a2448, 1);
+    g.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+    g.fillStyle(0xfbbf24, 0.06);
+    g.fillCircle(GAME_WIDTH / 2, 80, 120);
+    g.generateTexture(key, GAME_WIDTH, GAME_HEIGHT);
+    g.destroy();
+  }
+
   return scene.add
-    .image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'cargo-warehouse-bg')
+    .image(GAME_WIDTH / 2, GAME_HEIGHT / 2, key)
     .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
     .setDepth(0);
 }
@@ -67,12 +72,12 @@ export function createParcelBox(
   const label = scene.add.rectangle(0, 3, 45, 28, 0xf5f1e8);
   label.setStrokeStyle(1, 0x9a8e7d);
   const code = scene.add
-    .text(0, -2, CITY_CODES[destination.id] ?? destination.label.slice(0, 3).toUpperCase(), {
+    .text(0, -6, destination.code, {
       fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '18px', color: '#151515',
     })
     .setOrigin(0.5);
   const city = scene.add
-    .text(0, 11, destination.label, {
+    .text(0, 10, destination.label, {
       fontFamily: 'Arial, sans-serif', fontSize: '7px', color: '#151515',
     })
     .setOrigin(0.5);
@@ -107,9 +112,9 @@ export function createDestinationCrate(
     })
     .setOrigin(0.5);
   const label = scene.add
-    .text(0, 43, destination.label.toUpperCase(), {
+    .text(0, 38, `${destination.code} · ${destination.label.toUpperCase()}`, {
       fontFamily: 'Arial Black, Arial, sans-serif',
-      fontSize: destination.label.length > 8 ? '10px' : '13px',
+      fontSize: destination.label.length > 8 ? '9px' : '11px',
       color: '#ffffff', stroke: colors.dark === 0x074d96 ? '#06386c' : '#3b174b', strokeThickness: 2,
     })
     .setOrigin(0.5);

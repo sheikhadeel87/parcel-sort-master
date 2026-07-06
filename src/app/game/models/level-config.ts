@@ -1,5 +1,6 @@
 export interface DestinationConfig {
   id: string;
+  code: string;
   label: string;
   color: number;
 }
@@ -12,7 +13,13 @@ export interface LevelConfig {
   spawnIntervalMs: number;
   beltSpeed: number;
   maxMistakes: number;
+  maxMissed: number;
   timeLimitSec: number;
+  minScore: number;
   scorePerCorrect: number;
   penaltyPerWrong: number;
+  penaltyPerMissed: number;
+  fastSortBonus: number;
+  comboBonusX2: number;
+  comboBonusX3: number;
 }

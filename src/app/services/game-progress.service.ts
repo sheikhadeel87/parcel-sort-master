@@ -1,20 +1,33 @@
 import { Injectable } from '@angular/core';
+import { ShiftRewards } from '../game/utils/shift-rewards';
 
 const STORAGE_KEY = 'parcel_sort_master_progress';
 
 export interface SavedProgress {
   coins: number;
   xp: number;
+  gems: number;
   highestLevelUnlocked: number;
   completedLevels: number[];
+  levelStars: Record<string, number>;
+  ownedItems: string[];
 }
 
 const DEFAULT_PROGRESS: SavedProgress = {
   coins: 0,
   xp: 0,
+  gems: 25,
   highestLevelUnlocked: 1,
   completedLevels: [],
+  levelStars: {},
+  ownedItems: [],
 };
+
+export interface LevelCompleteResult {
+  progress: SavedProgress;
+  isNewBestStars: boolean;
+  previousStars: number;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -23,27 +36,49 @@ export class GameProgressService {
   private progress: SavedProgress = this.load();
 
   getProgress(): SavedProgress {
-    return { ...this.progress };
+    return { ...this.progress, levelStars: { ...this.progress.levelStars } };
   }
 
-  recordLevelComplete(levelId: number, score: number): SavedProgress {
+  getLevelStars(levelId: number): number {
+    return this.progress.levelStars[String(levelId)] ?? 0;
+  }
+
+  recordLevelComplete(levelId: number, rewards: ShiftRewards): LevelCompleteResult {
+    const key = String(levelId);
+    const previousStars = this.progress.levelStars[key] ?? 0;
+    const isNewBestStars = rewards.stars > previousStars;
+
     if (!this.progress.completedLevels.includes(levelId)) {
       this.progress.completedLevels = [...this.progress.completedLevels, levelId];
     }
 
-    this.progress.coins += Math.max(10, Math.floor(score / 2));
-    this.progress.xp += Math.max(5, Math.floor(score / 3));
+    if (isNewBestStars) {
+      this.progress.levelStars = { ...this.progress.levelStars, [key]: rewards.stars };
+    }
+
+    this.progress.coins += rewards.totalSalary;
+    this.progress.xp += rewards.xpEarned;
     this.progress.highestLevelUnlocked = Math.max(
       this.progress.highestLevelUnlocked,
       levelId + 1
     );
 
     this.save();
+    return { progress: this.getProgress(), isNewBestStars, previousStars };
+  }
+
+  applySalaryBonus(multiplier: 2 | 3, bonusAmount: number): SavedProgress {
+    this.progress.coins += bonusAmount;
+    this.save();
     return this.getProgress();
   }
 
   resetProgress(): SavedProgress {
-    this.progress = { ...DEFAULT_PROGRESS };
+    this.progress = {
+      ...DEFAULT_PROGRESS,
+      levelStars: {},
+      ownedItems: [],
+    };
     this.save();
     return this.getProgress();
   }
@@ -52,12 +87,18 @@ export class GameProgressService {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        return { ...DEFAULT_PROGRESS };
+        return { ...DEFAULT_PROGRESS, levelStars: {}, ownedItems: [] };
       }
 
-      return { ...DEFAULT_PROGRESS, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      return {
+        ...DEFAULT_PROGRESS,
+        ...parsed,
+        levelStars: parsed.levelStars ?? {},
+        ownedItems: parsed.ownedItems ?? [],
+      };
     } catch {
-      return { ...DEFAULT_PROGRESS };
+      return { ...DEFAULT_PROGRESS, levelStars: {}, ownedItems: [] };
     }
   }
 

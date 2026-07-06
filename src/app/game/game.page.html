@@ -3,21 +3,46 @@
     <header class="mission-hud">
       <button class="player-card" type="button" (click)="goHome()" aria-label="Back to home">
         <span class="player-avatar">👷</span>
-        <span class="level-copy"><strong>LEVEL {{ levelId }}</strong><small>⭐ {{ stats.score | number }}</small></span>
+        <span class="level-copy">
+          <strong>LEVEL {{ levelId }}</strong>
+          <small>⭐ {{ stats.score | number }} / {{ stats.minScore }}</small>
+        </span>
       </button>
 
       <section class="objective-card" aria-label="Level objective">
         <span class="parcel-icon">📦</span>
-        <span class="objective-copy"><small>OBJECTIVE</small><strong>Sort {{ stats.target }} local parcels</strong>
+        <span class="objective-copy">
+          <small>OBJECTIVE</small>
+          <strong>Sort {{ stats.target }} local parcels</strong>
           <i><b [style.width.%]="objectivePercent"></b></i>
         </span>
         <span class="objective-count"><b>{{ stats.sorted }}</b>/{{ stats.target }}</span>
       </section>
 
-      <button class="pause-button" type="button" (click)="togglePause()" [attr.aria-label]="paused ? 'Resume game' : 'Pause game'">
+      <button
+        class="pause-button"
+        type="button"
+        (click)="togglePause()"
+        [attr.aria-label]="paused ? 'Resume game' : 'Pause game'"
+      >
         {{ paused ? '▶' : 'Ⅱ' }}
       </button>
     </header>
+
+    <section class="sub-hud">
+      <div class="sub-stat" *ngIf="stats.timeLeftSec !== null">
+        <small>TIME</small>
+        <strong>{{ stats.timeLeftSec }}s</strong>
+      </div>
+      <div class="sub-stat">
+        <small>COMBO</small>
+        <strong>x{{ stats.comboMultiplier }}</strong>
+      </div>
+      <div class="sub-stat">
+        <small>MISSED</small>
+        <strong>{{ stats.missed }}/{{ maxMissed }}</strong>
+      </div>
+    </section>
 
     <section class="play-stage">
       <div #gameHost class="game-host"></div>
@@ -35,16 +60,91 @@
       </div>
     </section>
 
-    <div class="end-overlay" *ngIf="levelEnded">
-      <div class="end-card" [class.win]="levelWon" [class.lose]="!levelWon">
-        <div class="end-icon">{{ levelWon ? '🏆' : '📦' }}</div>
-        <h2>{{ levelWon ? 'Shift Complete!' : 'Shift Failed' }}</h2>
-        <p>{{ endMessage }}</p>
-        <div class="final-score"><span>FINAL SCORE</span><strong>{{ stats.score | number }}</strong></div>
-        <button class="primary-action" type="button" (click)="levelWon ? nextLevel() : retryLevel()">
-          {{ levelWon ? 'NEXT SHIFT →' : 'TRY AGAIN' }}
+    <div class="end-overlay" *ngIf="levelEnded && levelWon">
+      <div class="end-card shift-complete">
+        <div class="end-icon">🏆</div>
+        <h2>SHIFT COMPLETE!</h2>
+
+        <div class="result-grid">
+          <div><small>Sorted Parcels</small><strong>{{ stats.sorted }}/{{ stats.target }}</strong></div>
+          <div><small>Mistakes</small><strong>{{ stats.mistakes }}</strong></div>
+          <div><small>Missed Parcels</small><strong>{{ stats.missed }}</strong></div>
+          <div><small>Best Combo</small><strong>x{{ stats.bestCombo }}</strong></div>
+          <div *ngIf="stats.timeLeftSec !== null"><small>Time Left</small><strong>{{ stats.timeLeftSec }}s</strong></div>
+          <div><small>Final Score</small><strong>{{ stats.score | number }}</strong></div>
+        </div>
+
+        <div class="stars-earned" *ngIf="rewards">
+          <small>Stars Earned</small>
+          <strong>{{ starLabel }}</strong>
+        </div>
+
+        <div class="salary-breakdown" *ngIf="rewards">
+          <div class="salary-line"><span>Base Salary</span><strong>${{ rewards.baseSalary | number }}</strong></div>
+          <div class="salary-line bonus" *ngIf="rewards.speedBonus"><span>Speed Bonus</span><strong>+${{ rewards.speedBonus | number }}</strong></div>
+          <div class="salary-line bonus" *ngIf="rewards.comboBonus"><span>Combo Bonus</span><strong>+${{ rewards.comboBonus | number }}</strong></div>
+          <div class="salary-line xp"><span>XP Earned</span><strong>+{{ rewards.xpEarned }} XP</strong></div>
+          <div class="salary-total">
+            <span>Total</span>
+            <strong>${{ displaySalary | number }}</strong>
+            <em *ngIf="salaryBonusClaimed">x{{ salaryMultiplier }} ad bonus applied!</em>
+          </div>
+        </div>
+
+        <div class="ad-actions" *ngIf="rewards">
+          <button
+            class="ad-btn double"
+            type="button"
+            *ngIf="canClaimSalaryBonus"
+            (click)="watchAdDoubleSalary()"
+          >
+            📺 Watch Ad: 2x Salary
+          </button>
+          <button
+            class="ad-btn triple"
+            type="button"
+            *ngIf="canClaimSalaryBonus && showLuckyOffer"
+            (click)="watchAdTripleSalary()"
+          >
+            🍀 Lucky 3x Offer
+          </button>
+        </div>
+
+        <button class="primary-action" type="button" (click)="nextLevel()">NEXT SHIFT →</button>
+        <button class="secondary-action" type="button" (click)="retryLevel()">REPLAY</button>
+        <button class="ghost-action" type="button" (click)="goHome()">BACK TO CARGO HUB</button>
+      </div>
+    </div>
+
+    <div class="end-overlay" *ngIf="levelEnded && !levelWon">
+      <div class="end-card shift-failed">
+        <div class="end-icon">📦</div>
+        <h2>SHIFT FAILED</h2>
+        <p class="fail-reason">Reason: {{ failReason }}</p>
+
+        <div class="result-grid compact">
+          <div><small>Sorted</small><strong>{{ stats.sorted }}/{{ stats.target }}</strong></div>
+          <div><small>Score</small><strong>{{ stats.score | number }}</strong></div>
+          <div><small>Mistakes</small><strong>{{ stats.mistakes }}</strong></div>
+          <div><small>Missed</small><strong>{{ stats.missed }}</strong></div>
+        </div>
+
+        <div class="continue-hint" *ngIf="!continueUsed">
+          <small>Watch ad to continue:</small>
+          <p>+15 seconds · Remove 1 mistake · Keep progress</p>
+        </div>
+
+        <button
+          class="ad-btn continue"
+          type="button"
+          *ngIf="!continueUsed"
+          (click)="watchAdContinue()"
+        >
+          📺 Watch Ad: Continue Shift
         </button>
-        <button class="secondary-action" type="button" (click)="goHome()">BACK TO CARGO HUB</button>
+        <button class="primary-action" type="button" (click)="retryLevel()">RETRY</button>
+        <button class="secondary-action" type="button" (click)="openMarketplace()">UPGRADE CART</button>
+        <button class="ghost-action" type="button" (click)="goHome()">BACK TO CARGO HUB</button>
       </div>
     </div>
   </main>
