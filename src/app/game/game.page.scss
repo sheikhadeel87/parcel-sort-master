@@ -1,178 +1,23 @@
-.game-header ion-toolbar {
-  --background: linear-gradient(90deg, #78350f, #b45309);
-  --color: #fef3c7;
-}
+.game-content { --background: #030a16; font-family: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; }
+button { font: inherit; }
+.game-shell { position:relative; width:min(100%, 430px); height:100%; min-height:680px; margin:auto; overflow:hidden; border-radius:0 0 30px 30px; background:#071426; box-shadow:0 0 40px #000; }
 
-.level-badge {
-  display: inline-block;
-  background: #fef3c7;
-  color: #78350f;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  margin-right: 6px;
-  vertical-align: middle;
-}
+.mission-hud { position:relative; z-index:10; height:105px; display:grid; grid-template-columns:1fr 1.55fr 58px; gap:8px; align-items:center; padding:max(9px,env(safe-area-inset-top)) 9px 9px; background:linear-gradient(180deg,#09244d,#0a315f 75%,#061b37); border-bottom:4px solid #143f70; box-shadow:0 6px 12px #0009; color:white; }
+.player-card,.objective-card,.pause-button { border:2px solid #315d91; background:linear-gradient(145deg,#143e70,#081d3e); box-shadow:inset 0 0 0 2px #0a2348,0 3px 7px #0008; }
+.player-card { height:78px; border-radius:19px; color:white; display:flex; align-items:center; padding:4px 8px 4px 3px; gap:6px; }
+.player-avatar { display:grid; place-items:center; flex:0 0 61px; width:61px; height:61px; margin-left:-3px; border-radius:50%; background:linear-gradient(#9de4ff,#4b9ed9); border:3px solid white; box-shadow:0 2px 6px #0008; font-size:38px; }
+.level-copy { min-width:0; display:grid; gap:7px; text-align:left; }.level-copy strong{white-space:nowrap;font-size:17px;text-shadow:0 2px #000}.level-copy small{font-size:15px;white-space:nowrap;color:#fff}
+.objective-card { height:78px; border-radius:19px; display:grid; grid-template-columns:40px 1fr 42px; gap:4px; align-items:center; padding:6px 7px; }
+.parcel-icon{font-size:30px}.objective-copy{display:grid;gap:3px;min-width:0}.objective-copy small{font-size:10px;text-align:center;font-weight:900}.objective-copy strong{font-size:13px;line-height:1.05;white-space:nowrap}.objective-copy i{height:10px;border-radius:8px;background:#061329;border:1px solid #183c67;overflow:hidden}.objective-copy b{display:block;min-width:4%;height:100%;border-radius:inherit;background:linear-gradient(#ffcf2b,#f29c00);box-shadow:0 0 6px #ffb000}.objective-count{align-self:end;padding-bottom:7px;font-size:13px}.objective-count b{font-size:24px;color:#ffd238}
+.pause-button{width:54px;height:62px;border-radius:17px;color:white;font-size:30px;font-weight:1000;border-color:#4b86bd;text-shadow:0 2px #000;background:linear-gradient(#2674bd,#0c4690);box-shadow:inset 0 0 10px #58a9ed,0 4px 7px #0008}
 
-.game-content {
-  --background: #0c0a09;
-  display: flex;
-  flex-direction: column;
-}
+.play-stage { position:absolute; inset:105px 0 0; overflow:hidden; }
+.game-host { width:100%; height:100%; background:#071426; }
+.game-host canvas { display:block; width:100%!important; height:100%!important; object-fit:cover; }
+.mistake-pips { position:absolute; right:11px; top:91px; z-index:12; display:flex; gap:4px; padding:4px 7px; border-radius:12px; background:#07172ecf;border:1px solid #31577e; }.mistake-pips span{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#214168;color:#87a4c6;font-size:11px}.mistake-pips .used{background:#d83442;color:white;box-shadow:0 0 6px #ff3d4d}
 
-.hud {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  padding: 8px 10px 0;
-  flex-shrink: 0;
-}
+.pause-overlay,.end-overlay { position:absolute; inset:0; z-index:40; display:grid; place-items:center; padding:22px; background:#020816c9; backdrop-filter:blur(5px); }
+.pause-card,.end-card { width:min(100%,330px); padding:24px 20px; border-radius:25px; text-align:center; color:white; background:linear-gradient(#153e70,#071b39); border:3px solid #4c76a5; box-shadow:inset 0 0 0 2px #07162f,0 14px 35px #000b; }.pause-card>span{font-size:46px}.pause-card h2,.end-card h2{margin:5px 0 13px;color:#ffd13c;text-shadow:0 3px #573500}.pause-card button,.primary-action,.secondary-action{width:100%;min-height:50px;margin-top:9px;border-radius:14px;border:3px solid #ffe276;background:linear-gradient(#ffd62e,#ee9000);box-shadow:inset 0 -5px #c96a00;color:#1c160a;font-weight:1000}.pause-card .secondary,.secondary-action{border-color:#53769d;background:#0c274a;color:white;box-shadow:inset 0 -4px #06162b}
+.end-card.win{border-color:#ffcc38}.end-card.lose{border-color:#e9505a}.end-icon{font-size:52px}.end-card p{color:#d5e6fa;line-height:1.4}.final-score{margin:14px 0;padding:11px;border-radius:13px;background:#06152c;border:1px solid #375a82}.final-score span{display:block;font-size:10px;color:#87a6ca}.final-score strong{display:block;font-size:31px;color:#ffd13c}
 
-.hud-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: linear-gradient(145deg, #292524, #1c1917);
-  border: 2px solid #57534e;
-  border-radius: 12px;
-  padding: 6px 8px;
-  color: #fef3c7;
-}
-
-.hud-item .icon {
-  font-size: 16px;
-  line-height: 1;
-}
-
-.hud-item .label {
-  display: block;
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #a8a29e;
-}
-
-.hud-item strong {
-  font-size: 14px;
-}
-
-.hud-item.score {
-  border-color: #f59e0b;
-}
-
-.hud-item.danger {
-  border-color: #ef4444;
-}
-
-.hud-item.timer {
-  border-color: #38bdf8;
-}
-
-.game-frame {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 10px 12px;
-  min-height: 0;
-}
-
-.game-host {
-  width: 100%;
-  max-width: 420px;
-  aspect-ratio: 390 / 760;
-  max-height: 100%;
-  border: 3px solid #57534e;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.55),
-    inset 0 0 0 2px #78716c;
-  background: #1a1410;
-}
-
-.game-host canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.end-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(12, 10, 9, 0.82);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  z-index: 20;
-  backdrop-filter: blur(4px);
-}
-
-.end-card {
-  width: min(100%, 360px);
-  border-radius: 20px;
-  padding: 24px 20px;
-  text-align: center;
-  color: #fef3c7;
-  border: 3px solid #57534e;
-  background: linear-gradient(180deg, #292524 0%, #1c1917 100%);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-}
-
-.end-card.win {
-  border-color: #22c55e;
-}
-
-.end-card.lose {
-  border-color: #ef4444;
-}
-
-.end-icon {
-  font-size: 48px;
-  margin-bottom: 8px;
-}
-
-.end-card h2 {
-  margin: 0 0 8px;
-  font-size: 24px;
-}
-
-.end-card p {
-  margin: 0 0 16px;
-  color: #d6d3d1;
-  line-height: 1.4;
-}
-
-.final-score {
-  background: #0c0a09;
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 16px;
-  border: 1px solid #44403c;
-}
-
-.final-score span {
-  display: block;
-  font-size: 11px;
-  text-transform: uppercase;
-  color: #a8a29e;
-  margin-bottom: 4px;
-}
-
-.final-score strong {
-  font-size: 28px;
-  color: #fbbf24;
-}
-
-.end-card ion-button {
-  margin-top: 8px;
-  font-weight: 700;
-}
-
-@media (max-width: 380px) {
-  .hud {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
+@media (max-width:380px){.mission-hud{grid-template-columns:1fr 1.35fr 48px;gap:4px;padding-inline:5px}.player-avatar{flex-basis:50px;width:50px;height:50px;font-size:30px}.player-card,.objective-card{height:70px}.level-copy strong{font-size:14px}.level-copy small{font-size:12px}.parcel-icon{font-size:23px}.objective-copy strong{font-size:11px}.objective-count b{font-size:20px}.pause-button{width:46px;height:56px}.game-shell{min-height:620px}}

@@ -1,18 +1,13 @@
-/** Fixed portrait game resolution — layout never shifts between screens. */
+/** Fixed portrait gameplay resolution. The Angular HUD sits above this canvas. */
 export const GAME_WIDTH = 390;
-export const GAME_HEIGHT = 760;
+export const GAME_HEIGHT = 650;
 
 export const LAYOUT = {
-  beltY: 268,
-  beltLeft: 28,
-  beltRight: 362,
-  beltWidth: 334,
-  workerY: 418,
-  beltApproachY: 318,
-  workerStartX: 195,
-  binY: 628,
-  headerY: 48,
-  hintY: 348,
-  statusY: 92,
-  floorTop: 310,
+  beltY: 168,
+  beltLeft: 22,
+  beltRight: 368,
+  beltWidth: 346,
+  binY: 500,
+  hintY: 318,
+  statusY: 270,
 } as const;

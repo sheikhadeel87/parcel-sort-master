@@ -1,65 +1,91 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>Parcel Sort Master</ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true" class="home-content">
-  <div class="hero">
-    <p class="eyebrow">Baggage to Boss</p>
-    <h1>Sort parcels. Build routes. Own the sky.</h1>
-    <p class="subtitle">
-      Start as a baggage boy with one parcel at a time. Sort correctly, earn coins,
-      and climb from local worker to cargo airline owner.
-    </p>
-  </div>
+  <main class="home-shell">
+    <section class="hero-stage">
+      <div class="top-hud">
+        <button class="profile-chip" type="button" aria-label="Player profile">
+          <span class="avatar">👷</span>
+          <span class="level-star">{{ playerLevel }}</span>
+          <span class="xp-block">
+            <strong>{{ progress.xp | number }} / {{ nextLevelXp | number }} XP</strong>
+            <span class="progress-track"><i [style.width.%]="xpPercent"></i></span>
+          </span>
+        </button>
 
-  <div class="stats-card">
-    <div>
-      <span class="label">Coins</span>
-      <strong>{{ progress.coins }}</strong>
-    </div>
-    <div>
-      <span class="label">XP</span>
-      <strong>{{ progress.xp }}</strong>
-    </div>
-    <div>
-      <span class="label">Rank</span>
-      <strong>Baggage Boy</strong>
-    </div>
-  </div>
+        <div class="wallets">
+          <button class="wallet coin-wallet" type="button" aria-label="Coins">
+            <span class="wallet-icon">●</span><strong>{{ progress.coins | number }}</strong><span class="plus">+</span>
+          </button>
+          <button class="wallet gem-wallet" type="button" aria-label="Gems">
+            <span class="wallet-icon">◆</span><strong>{{ gems | number }}</strong><span class="plus">+</span>
+          </button>
+        </div>
 
-  <div class="section-header">
-    <h2>Levels 1-5</h2>
-    <p>Learn basic sorting across Lahore, Karachi, and Islamabad.</p>
-  </div>
+        <div class="quick-actions">
+          <button type="button" aria-label="Messages">✉<span class="alert-dot">2</span></button>
+          <button type="button" aria-label="Settings">⚙</button>
+        </div>
+      </div>
 
-  <ion-list lines="none" class="level-list">
-    <ion-item
-      *ngFor="let level of levels"
-      button
-      [disabled]="!isLevelUnlocked(level.id)"
-      (click)="startLevel(level.id)"
-      detail
-    >
-      <ion-label>
-        <h3>Level {{ level.id }}: {{ level.name }}</h3>
-        <p>Sort {{ level.parcelsToSort }} parcels</p>
-      </ion-label>
-      <ion-badge slot="end" color="success" *ngIf="isLevelCompleted(level.id)">
-        Done
-      </ion-badge>
-      <ion-badge slot="end" color="medium" *ngIf="!isLevelUnlocked(level.id)">
-        Locked
-      </ion-badge>
-    </ion-item>
-  </ion-list>
+      <button class="side-card daily-card" type="button">
+        <span class="side-icon">📋</span>
+        <span><strong>DAILY TASKS</strong><small>2 / 6</small><i><b></b></i></span>
+        <em>1</em>
+      </button>
 
-  <ion-button expand="block" color="tertiary" (click)="startLevel(1)" class="play-button">
-    Start Level 1
-  </ion-button>
+      <button class="side-card starter-card" type="button">
+        <span class="gem-pile">◆◆</span>
+        <strong>STARTER PACK</strong>
+        <small>⏱ 23h 48m</small>
+      </button>
 
-  <ion-button expand="block" fill="clear" color="medium" (click)="resetProgress()">
-    Reset Progress
-  </ion-button>
+      <header class="game-logo" aria-label="Parcel Sort Master, Baggage to Boss">
+        <span>PARCEL</span>
+        <span>SORT</span>
+        <span>MASTER</span>
+        <small>★ &nbsp; Baggage to Boss &nbsp; ★</small>
+      </header>
+
+      <div class="hero-bottom">
+        <button class="start-shift" type="button" (click)="continueGame()">
+          <strong>START SHIFT</strong>
+          <span>⚡ 100/100 <i>+</i></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="menu-grid" aria-label="Game menu">
+      <button class="menu-card purple" type="button"><span>🧥</span><strong>AVATAR<br>WARDROBE</strong></button>
+      <button class="menu-card blue" type="button"><span>🛒</span><strong>CART<br>UPGRADES</strong><em>2</em></button>
+      <button class="menu-card green" type="button"><span>📋</span><strong>CARGO<br>CONTRACTS</strong><em>1</em></button>
+      <button class="menu-card cyan" type="button"><span>🌍</span><strong>WORLD<br>ROUTES</strong></button>
+      <button class="menu-card orange" type="button"><span>🏢</span><strong>COMPANY</strong></button>
+      <button class="menu-card violet" type="button"><span>🧰</span><strong>SHOP</strong></button>
+    </section>
+
+    <section class="journey-card">
+      <h2>🚩 YOUR JOURNEY</h2>
+      <div class="journey-content">
+        <div class="rank-panel">
+          <span class="rank-avatar">👷</span>
+          <div><small>CURRENT RANK</small><strong>{{ currentRank }}</strong><span class="stars">★ ☆ ☆</span></div>
+        </div>
+        <div class="rank-progress">
+          <small>NEXT RANK</small><strong>{{ nextRank }}</strong><span class="rank-badge">⬡</span><b>{{ xpRemaining | number }} XP TO GO</b>
+        </div>
+        <div class="vehicle-path">
+          <div><span>🚐</span><small>VAN</small><i>✓</i></div><b>→</b>
+          <div><span>🚚</span><small>TRUCK</small><i class="dots">•••••</i></div><b>→</b>
+          <div class="locked"><span>✈</span><small>CARGO PLANE<br>LOCKED</small><i>🔒</i></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="active" type="button"><span>⌂</span><strong>HOME</strong></button>
+    <button type="button"><span>🌍</span><strong>ROUTES</strong></button>
+    <button type="button"><span>📋</span><strong>CONTRACTS</strong></button>
+    <button type="button"><span>👥</span><strong>CREW</strong><em>3</em></button>
+    <button type="button"><span>🛒</span><strong>STORE</strong></button>
+  </nav>
 </ion-content>

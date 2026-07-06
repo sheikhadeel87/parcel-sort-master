@@ -36,6 +36,8 @@ export class GamePage implements AfterViewInit, OnDestroy {
   levelEnded = false;
   levelWon = false;
   endMessage = '';
+  paused = false;
+  mistakePips = [1, 2, 3, 4, 5];
 
   private game?: Phaser.Game;
   private routeSub?: Subscription;
@@ -84,8 +86,20 @@ export class GamePage implements AfterViewInit, OnDestroy {
     this.router.navigate(['/game', this.levelId + 1]);
   }
 
+  get objectivePercent(): number {
+    return this.stats.target > 0 ? (this.stats.sorted / this.stats.target) * 100 : 0;
+  }
+
+  togglePause(): void {
+    if (!this.game || this.levelEnded) return;
+    this.paused = !this.paused;
+    if (this.paused) this.game.scene.pause('SortingScene');
+    else this.game.scene.resume('SortingScene');
+  }
+
   private initGame(): void {
     const level = getLevel(this.levelId);
+    this.paused = false;
     this.stats = {
       score: 0,
       sorted: 0,

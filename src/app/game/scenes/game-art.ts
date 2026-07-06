@@ -2,85 +2,23 @@ import Phaser from 'phaser';
 import { DestinationConfig } from '../models/level-config';
 import { GAME_HEIGHT, GAME_WIDTH, LAYOUT } from './game-layout';
 
+const CITY_CODES: Record<string, string> = {
+  lahore: 'LHR',
+  karachi: 'KHI',
+  islamabad: 'ISB',
+};
+
+const BIN_COLORS: Record<string, { dark: number; body: number; light: number }> = {
+  lahore: { dark: 0x166b32, body: 0x239542, light: 0x62d266 },
+  karachi: { dark: 0x074d96, body: 0x0874c9, light: 0x55a9f2 },
+  islamabad: { dark: 0x642190, body: 0x9234bd, light: 0xd065ef },
+};
+
 export function createWarehouseBackground(scene: Phaser.Scene): Phaser.GameObjects.Image {
-  const key = 'warehouse-bg';
-  if (!scene.textures.exists(key)) {
-    const g = scene.make.graphics({ x: 0, y: 0 });
-
-    // Back wall gradient (dark warehouse interior)
-    g.fillGradientStyle(0x1a1410, 0x1a1410, 0x2d2419, 0x2d2419, 1);
-    g.fillRect(0, 0, GAME_WIDTH, LAYOUT.floorTop);
-
-    // High windows with light beams
-    for (let i = 0; i < 3; i++) {
-      const wx = 55 + i * 130;
-      g.fillStyle(0x87ceeb, 0.35);
-      g.fillRoundedRect(wx, 36, 72, 52, 4);
-      g.lineStyle(3, 0x57534e, 0.8);
-      g.strokeRoundedRect(wx, 36, 72, 52, 4);
-      g.lineStyle(+2, 0x44403c, 0.6);
-      g.lineBetween(wx + 36, 36, wx + 36, 88);
-      g.lineBetween(wx, 62, wx + 72, 62);
-
-      // Light cone on floor
-      g.fillStyle(0xfef3c7, 0.06 + i * 0.01);
-      g.fillTriangle(wx + 36, 88, wx - 10, LAYOUT.floorTop, wx + 82, LAYOUT.floorTop);
-    }
-
-    // Ceiling beams
-    g.fillStyle(0x292524, 1);
-    for (let i = 0; i < 4; i++) {
-      g.fillRect(0, 18 + i * 52, GAME_WIDTH, 10);
-    }
-
-    // Side shelving (left)
-    g.fillStyle(0x3f3f46, 1);
-    g.fillRect(0, 110, 48, 200);
-    for (let row = 0; row < 5; row++) {
-      g.fillStyle(0x52525b, 1);
-      g.fillRect(4, 120 + row * 38, 40, 6);
-      g.fillStyle(0x78350f, 0.7);
-      g.fillRect(8, 128 + row * 38, 18, 14);
-      g.fillRect(28, 128 + row * 38, 14, 14);
-    }
-
-    // Side shelving (right)
-    g.fillStyle(0x3f3f46, 1);
-    g.fillRect(GAME_WIDTH - 48, 110, 48, 200);
-    for (let row = 0; row < 5; row++) {
-      g.fillStyle(0x52525b, 1);
-      g.fillRect(GAME_WIDTH - 44, 120 + row * 38, 40, 6);
-      g.fillStyle(0x78350f, 0.7);
-      g.fillRect(GAME_WIDTH - 42, 128 + row * 38, 18, 14);
-      g.fillRect(GAME_WIDTH - 26, 128 + row * 38, 14, 14);
-    }
-
-    // Floor — perspective concrete
-    g.fillGradientStyle(0x57534e, 0x57534e, 0x44403c, 0x292524, 1);
-    g.fillRect(0, LAYOUT.floorTop, GAME_WIDTH, GAME_HEIGHT - LAYOUT.floorTop);
-
-    // Floor tile lines (perspective)
-    g.lineStyle(1, 0x3f3f46, 0.45);
-    for (let y = LAYOUT.floorTop + 20; y < GAME_HEIGHT; y += 32) {
-      g.lineBetween(0, y, GAME_WIDTH, y);
-    }
-    for (let x = 0; x <= GAME_WIDTH; x += 48) {
-      g.lineBetween(x, LAYOUT.floorTop, x + (x - GAME_WIDTH / 2) * 0.3, GAME_HEIGHT);
-    }
-
-    // Sorting platform strip
-    g.fillStyle(0x3f3f46, 0.5);
-    g.fillRect(20, LAYOUT.floorTop - 4, GAME_WIDTH - 40, 8);
-
-    // Ambient warm lamp glow center-top
-    g.fillStyle(0xfbbf24, 0.08);
-    g.fillCircle(GAME_WIDTH / 2, 60, 140);
-
-    g.generateTexture(key, GAME_WIDTH, GAME_HEIGHT);
-    g.destroy();
-  }
-
-  return scene.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, key).setDepth(0);
+  return scene.add
+    .image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'cargo-warehouse-bg')
+    .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
+    .setDepth(0);
 }
 
 export function drawConveyorBelt(
@@ -88,31 +26,30 @@ export function drawConveyorBelt(
 ): { container: Phaser.GameObjects.Container; stripes: Phaser.GameObjects.Rectangle[] } {
   const { beltY, beltLeft, beltWidth } = LAYOUT;
   const container = scene.add.container(beltLeft + beltWidth / 2, beltY).setDepth(8);
-
-  const shadow = scene.add.ellipse(0, 22, beltWidth, 16, 0x000000, 0.25);
-  const frame = scene.add.rectangle(0, 0, beltWidth + 12, 40, 0x1c1917);
-  frame.setStrokeStyle(3, 0x78716c);
-  const belt = scene.add.rectangle(0, 0, beltWidth, 28, 0x44403c);
-  const inner = scene.add.rectangle(0, 0, beltWidth - 8, 20, 0x57534e);
-  const railTop = scene.add.rectangle(0, -16, beltWidth, 5, 0xa8a29e);
-  const railBottom = scene.add.rectangle(0, 16, beltWidth, 5, 0xa8a29e);
+  const shadow = scene.add.ellipse(0, 38, beltWidth + 20, 25, 0x000000, 0.45);
+  const frame = scene.add.rectangle(0, 7, beltWidth + 18, 76, 0x172235);
+  frame.setStrokeStyle(3, 0x70849a);
+  const belt = scene.add.rectangle(0, 0, beltWidth + 6, 54, 0x202a35);
+  const inner = scene.add.rectangle(0, 0, beltWidth - 2, 42, 0x333b43);
+  const topRail = scene.add.rectangle(0, -29, beltWidth + 14, 8, 0x93a3b1);
+  const bottomRail = scene.add.rectangle(0, 29, beltWidth + 14, 9, 0x586878);
+  const hazard = scene.add.rectangle(0, 42, beltWidth - 48, 13, 0xd99c12);
+  hazard.setStrokeStyle(2, 0x332a18);
 
   const stripes: Phaser.GameObjects.Rectangle[] = [];
-  for (let i = -beltWidth / 2 + 8; i < beltWidth / 2; i += 28) {
-    const stripe = scene.add.rectangle(i, 0, 14, 4, 0x78716c);
+  for (let i = -beltWidth / 2 + 8; i < beltWidth / 2; i += 31) {
+    const stripe = scene.add.rectangle(i, 42, 15, 11, 0x202832).setAngle(-25);
     stripes.push(stripe);
-    container.add(stripe);
   }
 
-  const label = scene.add
-    .text(-beltWidth / 2 + 6, -34, 'INCOMING BELT', {
-      fontFamily: 'Arial Black, Arial, sans-serif',
-      fontSize: '11px',
-      color: '#fde68a',
+  const warning = scene.add
+    .text(beltWidth / 2 - 19, 42, '!', {
+      fontFamily: 'Arial Black, sans-serif', fontSize: '13px', color: '#111827',
+      backgroundColor: '#fbbf24', padding: { x: 5, y: 1 },
     })
-    .setOrigin(0, 0.5);
+    .setOrigin(0.5);
 
-  container.add([shadow, frame, belt, inner, railTop, railBottom, label]);
+  container.add([shadow, frame, belt, inner, topRail, bottomRail, hazard, ...stripes, warning]);
   return { container, stripes };
 }
 
@@ -121,27 +58,29 @@ export function createParcelBox(
   destination: DestinationConfig
 ): Phaser.GameObjects.Container {
   const container = scene.add.container(0, 0);
-
-  const shadow = scene.add.ellipse(0, 22, 58, 14, 0x000000, 0.3);
-  const box = scene.add.rectangle(0, 0, 56, 40, 0xd97706);
-  box.setStrokeStyle(2, 0x92400e);
-
-  const tapeH = scene.add.rectangle(0, 0, 56, 8, 0xfbbf24, 0.85);
-  const tapeV = scene.add.rectangle(0, 0, 8, 40, 0xfbbf24, 0.85);
-
-  const tagBg = scene.add.rectangle(0, -18, 52, 20, destination.color);
-  tagBg.setStrokeStyle(2, 0xffffff, 0.9);
-
-  const tag = scene.add
-    .text(0, -18, destination.label.toUpperCase(), {
-      fontFamily: 'Arial Black, Arial, sans-serif',
-      fontSize: '9px',
-      color: '#ffffff',
+  const shadow = scene.add.ellipse(0, 30, 62, 15, 0x000000, 0.42);
+  const box = scene.add.rectangle(0, 0, 60, 57, 0xc98742);
+  box.setStrokeStyle(2, 0x75421d);
+  const top = scene.add.polygon(0, -30, [-30, 0, -20, -9, 26, -9, 30, 0], 0xe2a663);
+  top.setStrokeStyle(1, 0x8a5528);
+  const tape = scene.add.rectangle(0, -2, 9, 54, 0xe7b878, 0.95);
+  const label = scene.add.rectangle(0, 3, 45, 28, 0xf5f1e8);
+  label.setStrokeStyle(1, 0x9a8e7d);
+  const code = scene.add
+    .text(0, -2, CITY_CODES[destination.id] ?? destination.label.slice(0, 3).toUpperCase(), {
+      fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '18px', color: '#151515',
     })
     .setOrigin(0.5);
-
-  container.add([shadow, box, tapeH, tapeV, tagBg, tag]);
-  container.setSize(56, 44);
+  const city = scene.add
+    .text(0, 11, destination.label, {
+      fontFamily: 'Arial, sans-serif', fontSize: '7px', color: '#151515',
+    })
+    .setOrigin(0.5);
+  const marks = scene.add
+    .text(-22, 22, '↑↑', { fontFamily: 'Arial Black', fontSize: '9px', color: '#25170e' })
+    .setOrigin(0.5);
+  container.add([shadow, box, top, tape, label, code, city, marks]);
+  container.setSize(66, 64);
   return container;
 }
 
@@ -150,63 +89,38 @@ export function createDestinationCrate(
   destination: DestinationConfig,
   binWidth: number
 ): Phaser.GameObjects.Container {
+  const colors = BIN_COLORS[destination.id] ?? { dark: destination.color, body: destination.color, light: 0xffffff };
   const container = scene.add.container(0, 0);
-
-  const shadow = scene.add.ellipse(0, 52, binWidth - 8, 16, 0x000000, 0.35);
-  const base = scene.add.rectangle(0, 20, binWidth, 70, 0x78350f);
-  base.setStrokeStyle(3, 0x451a03);
-
-  for (let i = -binWidth / 2 + 12; i < binWidth / 2; i += 18) {
-    const plank = scene.add.rectangle(i, 20, 4, 66, 0x92400e, 0.5);
-    container.add(plank);
-  }
-
-  const banner = scene.add.rectangle(0, -8, binWidth - 10, 28, destination.color);
-  banner.setStrokeStyle(2, 0xffffff, 0.8);
-
+  const shadow = scene.add.ellipse(0, 77, binWidth + 14, 22, 0x000000, 0.5);
+  const plinth = scene.add.rectangle(0, 67, binWidth + 8, 20, 0x334155);
+  plinth.setStrokeStyle(2, 0x7b8da4);
+  const body = scene.add.rectangle(0, 15, binWidth, 105, colors.body);
+  body.setStrokeStyle(3, colors.light, 0.82);
+  const bodyShade = scene.add.rectangle(0, 46, binWidth - 10, 38, colors.dark, 0.45);
+  const rim = scene.add.rectangle(0, -40, binWidth + 8, 23, colors.light);
+  rim.setStrokeStyle(3, colors.dark);
+  const opening = scene.add.ellipse(0, -39, binWidth - 10, 18, colors.dark);
+  const shine = scene.add.rectangle(-binWidth / 2 + 8, 8, 6, 83, 0xffffff, 0.15);
+  const landmark = scene.add
+    .text(0, 14, destination.id === 'lahore' ? '♜' : destination.id === 'karachi' ? '◒' : '♜♜', {
+      fontFamily: 'Arial Black', fontSize: '25px', color: '#ffffff',
+    })
+    .setOrigin(0.5);
   const label = scene.add
-    .text(0, -8, destination.label, {
+    .text(0, 43, destination.label.toUpperCase(), {
       fontFamily: 'Arial Black, Arial, sans-serif',
-      fontSize: '12px',
-      color: '#ffffff',
+      fontSize: destination.label.length > 8 ? '10px' : '13px',
+      color: '#ffffff', stroke: colors.dark === 0x074d96 ? '#06386c' : '#3b174b', strokeThickness: 2,
     })
     .setOrigin(0.5);
-
-  const hint = scene.add
-    .text(0, 48, 'TAP TO DELIVER', {
-      fontFamily: 'Arial, sans-serif',
-      fontSize: '9px',
-      color: '#fde68a',
-    })
-    .setOrigin(0.5);
-
-  container.add([shadow, base, banner, label, hint]);
+  container.add([shadow, plinth, body, bodyShade, rim, opening, shine, landmark, label]);
   return container;
 }
 
-export function showFloatingText(
-  scene: Phaser.Scene,
-  x: number,
-  y: number,
-  message: string,
-  color: string
-): void {
-  const text = scene.add
-    .text(x, y, message, {
-      fontFamily: 'Arial Black, Arial, sans-serif',
-      fontSize: '18px',
-      color,
-      stroke: '#0f172a',
-      strokeThickness: 3,
-    })
-    .setOrigin(0.5)
-    .setDepth(100);
-
-  scene.tweens.add({
-    targets: text,
-    y: y - 40,
-    alpha: 0,
-    duration: 700,
-    onComplete: () => text.destroy(),
-  });
+export function showFloatingText(scene: Phaser.Scene, x: number, y: number, message: string, color: string): void {
+  const text = scene.add.text(x, y, message, {
+    fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '20px', color,
+    stroke: '#071326', strokeThickness: 4,
+  }).setOrigin(0.5).setDepth(100);
+  scene.tweens.add({ targets: text, y: y - 42, alpha: 0, scale: 1.25, duration: 750, onComplete: () => text.destroy() });
 }

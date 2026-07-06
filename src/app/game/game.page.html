@@ -1,76 +1,51 @@
-<ion-header class="game-header">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home" text="Menu"></ion-back-button>
-    </ion-buttons>
-    <ion-title>
-      <span class="level-badge">LV {{ levelId }}</span>
-      Sorting Shift
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true" class="game-content">
-  <div class="hud">
-    <div class="hud-item score">
-      <span class="icon">★</span>
-      <div>
-        <span class="label">Score</span>
-        <strong>{{ stats.score }}</strong>
-      </div>
-    </div>
-    <div class="hud-item">
-      <span class="icon">📦</span>
-      <div>
-        <span class="label">Sorted</span>
-        <strong>{{ stats.sorted }}/{{ stats.target }}</strong>
-      </div>
-    </div>
-    <div class="hud-item" [class.danger]="stats.mistakes > 0">
-      <span class="icon">✕</span>
-      <div>
-        <span class="label">Mistakes</span>
-        <strong>{{ stats.mistakes }}</strong>
-      </div>
-    </div>
-    <div class="hud-item timer" *ngIf="stats.timeLeftSec !== null">
-      <span class="icon">⏱</span>
-      <div>
-        <span class="label">Time</span>
-        <strong>{{ stats.timeLeftSec }}s</strong>
-      </div>
-    </div>
-  </div>
+  <main class="game-shell">
+    <header class="mission-hud">
+      <button class="player-card" type="button" (click)="goHome()" aria-label="Back to home">
+        <span class="player-avatar">👷</span>
+        <span class="level-copy"><strong>LEVEL {{ levelId }}</strong><small>⭐ {{ stats.score | number }}</small></span>
+      </button>
 
-  <div class="game-frame">
-    <div #gameHost class="game-host"></div>
-  </div>
+      <section class="objective-card" aria-label="Level objective">
+        <span class="parcel-icon">📦</span>
+        <span class="objective-copy"><small>OBJECTIVE</small><strong>Sort {{ stats.target }} local parcels</strong>
+          <i><b [style.width.%]="objectivePercent"></b></i>
+        </span>
+        <span class="objective-count"><b>{{ stats.sorted }}</b>/{{ stats.target }}</span>
+      </section>
 
-  <div class="end-overlay" *ngIf="levelEnded">
-    <div class="end-card" [class.win]="levelWon" [class.lose]="!levelWon">
-      <div class="end-icon">{{ levelWon ? '🎉' : '😅' }}</div>
-      <h2>{{ levelWon ? 'Shift Complete!' : 'Shift Failed' }}</h2>
-      <p>{{ endMessage }}</p>
-      <div class="final-score">
-        <span>Final Score</span>
-        <strong>{{ stats.score }}</strong>
+      <button class="pause-button" type="button" (click)="togglePause()" [attr.aria-label]="paused ? 'Resume game' : 'Pause game'">
+        {{ paused ? '▶' : 'Ⅱ' }}
+      </button>
+    </header>
+
+    <section class="play-stage">
+      <div #gameHost class="game-host"></div>
+
+      <div class="mistake-pips" aria-label="Mistakes">
+        <span *ngFor="let pip of mistakePips" [class.used]="pip <= stats.mistakes">×</span>
       </div>
 
-      <ion-button expand="block" shape="round" (click)="retryLevel()">
-        Try Again
-      </ion-button>
-      <ion-button expand="block" shape="round" fill="outline" (click)="goHome()">
-        Back to Warehouse
-      </ion-button>
-      <ion-button
-        *ngIf="levelWon"
-        expand="block"
-        shape="round"
-        color="success"
-        (click)="nextLevel()"
-      >
-        Next Shift →
-      </ion-button>
+      <div class="pause-overlay" *ngIf="paused && !levelEnded">
+        <div class="pause-card">
+          <span>⏸</span><h2>SHIFT PAUSED</h2>
+          <button type="button" (click)="togglePause()">RESUME SHIFT</button>
+          <button class="secondary" type="button" (click)="goHome()">BACK TO HOME</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="end-overlay" *ngIf="levelEnded">
+      <div class="end-card" [class.win]="levelWon" [class.lose]="!levelWon">
+        <div class="end-icon">{{ levelWon ? '🏆' : '📦' }}</div>
+        <h2>{{ levelWon ? 'Shift Complete!' : 'Shift Failed' }}</h2>
+        <p>{{ endMessage }}</p>
+        <div class="final-score"><span>FINAL SCORE</span><strong>{{ stats.score | number }}</strong></div>
+        <button class="primary-action" type="button" (click)="levelWon ? nextLevel() : retryLevel()">
+          {{ levelWon ? 'NEXT SHIFT →' : 'TRY AGAIN' }}
+        </button>
+        <button class="secondary-action" type="button" (click)="goHome()">BACK TO CARGO HUB</button>
+      </div>
     </div>
-  </div>
+  </main>
 </ion-content>

@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { LEVELS } from '../game/data/levels';
 import { GameProgressService, SavedProgress } from '../services/game-progress.service';
 
 @Component({
@@ -10,49 +9,24 @@ import { GameProgressService, SavedProgress } from '../services/game-progress.se
   standalone: false,
 })
 export class HomePage implements OnInit {
-  progress: SavedProgress = {
-    coins: 0,
-    xp: 0,
-    highestLevelUnlocked: 1,
-    completedLevels: [],
-  };
+  progress: SavedProgress = { coins: 0, xp: 0, highestLevelUnlocked: 1, completedLevels: [] };
+  readonly gems = 25;
+  readonly nextLevelXp = 2000;
+  readonly currentRank = 'BAGGAGE BOY';
+  readonly nextRank = 'PARCEL HELPER';
 
-  levels = LEVELS;
+  constructor(private router: Router, private progressService: GameProgressService) {}
 
-  constructor(
-    private router: Router,
-    private progressService: GameProgressService
-  ) {}
+  ngOnInit(): void { this.refreshProgress(); }
+  ionViewWillEnter(): void { this.refreshProgress(); }
 
-  ngOnInit(): void {
-    this.refreshProgress();
+  get playerLevel(): number { return Math.max(1, this.progress.highestLevelUnlocked); }
+  get xpPercent(): number { return Math.min(100, (this.progress.xp / this.nextLevelXp) * 100); }
+  get xpRemaining(): number { return Math.max(0, this.nextLevelXp - this.progress.xp); }
+
+  continueGame(): void {
+    this.router.navigate(['/game', this.progress.highestLevelUnlocked]);
   }
 
-  ionViewWillEnter(): void {
-    this.refreshProgress();
-  }
-
-  startLevel(levelId: number): void {
-    if (levelId > this.progress.highestLevelUnlocked) {
-      return;
-    }
-
-    this.router.navigate(['/game', levelId]);
-  }
-
-  resetProgress(): void {
-    this.progress = this.progressService.resetProgress();
-  }
-
-  isLevelUnlocked(levelId: number): boolean {
-    return levelId <= this.progress.highestLevelUnlocked;
-  }
-
-  isLevelCompleted(levelId: number): boolean {
-    return this.progress.completedLevels.includes(levelId);
-  }
-
-  private refreshProgress(): void {
-    this.progress = this.progressService.getProgress();
-  }
+  private refreshProgress(): void { this.progress = this.progressService.getProgress(); }
 }
