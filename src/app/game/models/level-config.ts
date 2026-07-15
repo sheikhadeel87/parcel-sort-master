@@ -22,4 +22,12 @@ export interface LevelConfig {
   fastSortBonus: number;
   comboBonusX2: number;
   comboBonusX3: number;
+  /** Reward / tutorial unlock shown on level complete */
+  unlock?: string;
+  /** Short objective hint for HUD */
+  objectiveHint?: string;
+  /** Must earn this many stars to pass (e.g. level 20) */
+  minStarsRequired?: number;
+  /** Must load this many parcels onto cart during shift (e.g. level 22) */
+  minCartUses?: number;
 }

@@ -420,6 +420,69 @@ button { font: inherit; }
   font-size: 20px;
 }
 
+.shop-toast {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(34, 169, 30, 0.2);
+  border: 1px solid #3ecf5a;
+  color: #b8ffc4;
+  font-size: 11px;
+  text-align: center;
+}
+
+.owned-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #22a91e;
+  color: white;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #7dff8a;
+}
+
+.item-card.owned:not(.selected) {
+  border-color: #3ecf5a;
+}
+
+.equip-btn {
+  width: 100%;
+  margin: 4px 0 6px;
+  min-height: 24px;
+  border-radius: 8px;
+  border: 2px solid #5ea8e8;
+  background: linear-gradient(#2f8fd4, #1a5fa8);
+  color: white;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.boost-count {
+  margin: 0 0 6px;
+  font-size: 9px;
+  color: #7dff8a;
+}
+
+.price.gem-price {
+  border-color: #9b4dff;
+  background: linear-gradient(#d96bff, #6a1fd4);
+  color: white;
+}
+
+.pack-buy-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
 .item-grid {
   flex: 1;
   overflow-y: auto;

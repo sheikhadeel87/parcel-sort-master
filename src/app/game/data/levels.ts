@@ -1,10 +1,16 @@
 import { LevelConfig } from '../models/level-config';
 
+export const MAX_LEVEL = 30;
+
 const CITIES = {
   lahore: { id: 'lahore', code: 'LHR', label: 'Lahore', color: 0x2563eb },
   karachi: { id: 'karachi', code: 'KHI', label: 'Karachi', color: 0xdc2626 },
   islamabad: { id: 'islamabad', code: 'ISB', label: 'Islamabad', color: 0x16a34a },
+  multan: { id: 'multan', code: 'MTN', label: 'Multan', color: 0xf59e0b },
 };
+
+const THREE_CITIES = [CITIES.lahore, CITIES.karachi, CITIES.islamabad];
+const FOUR_CITIES = [...THREE_CITIES, CITIES.multan];
 
 const DEFAULT_SCORING = {
   scorePerCorrect: 10,
@@ -15,74 +21,126 @@ const DEFAULT_SCORING = {
   comboBonusX3: 10,
 };
 
-export const LEVELS: LevelConfig[] = [
-  {
-    id: 1,
-    name: 'First Shift',
-    destinations: [CITIES.lahore, CITIES.karachi, CITIES.islamabad],
-    parcelsToSort: 10,
-    spawnIntervalMs: 5200,
-    beltSpeed: 26,
-    maxMistakes: 3,
-    maxMissed: 3,
-    timeLimitSec: 60,
-    minScore: 80,
+interface LevelSpec {
+  id: number;
+  name: string;
+  parcelsToSort: number;
+  unlock: string;
+  objectiveHint?: string;
+  destinations?: typeof THREE_CITIES | typeof FOUR_CITIES;
+  maxMistakes?: number;
+  maxMissed?: number;
+  beltSpeed?: number;
+  spawnIntervalMs?: number;
+  minScore?: number;
+  minStarsRequired?: number;
+  minCartUses?: number;
+}
+
+function minScoreFor(parcels: number, bonus = 0): number {
+  return Math.round(parcels * 8) + bonus;
+}
+
+function beltFor(id: number, fast = false): number {
+  return Math.round(24 + id * 1.15 + (fast ? 8 : 0));
+}
+
+function spawnFor(id: number, slow = false): number {
+  const base = Math.max(2200, 5200 - id * 95);
+  return slow ? base + 400 : base;
+}
+
+function buildLevel(spec: LevelSpec): LevelConfig {
+  const fast = spec.id === 7 || spec.id === 21;
+
+  return {
+    id: spec.id,
+    name: spec.name,
+    destinations: spec.destinations ?? THREE_CITIES,
+    parcelsToSort: spec.parcelsToSort,
+    spawnIntervalMs: spec.spawnIntervalMs ?? spawnFor(spec.id, spec.id === 16),
+    beltSpeed: spec.beltSpeed ?? beltFor(spec.id, fast),
+    maxMistakes: spec.maxMistakes ?? (spec.id >= 20 ? 2 : 3),
+    maxMissed: spec.maxMissed ?? (spec.id >= 28 ? 0 : spec.id >= 14 ? 2 : 3),
+    // A shift ends from its parcel objective, mistakes, or missed parcels.
+    // The finite conveyor already supplies pressure without an arbitrary timer.
+    timeLimitSec: 0,
+    minScore: spec.minScore ?? minScoreFor(spec.parcelsToSort, spec.minStarsRequired ? 10 : 0),
+    unlock: spec.unlock,
+    objectiveHint: spec.objectiveHint,
+    minStarsRequired: spec.minStarsRequired,
+    minCartUses: spec.minCartUses,
     ...DEFAULT_SCORING,
-  },
+  };
+}
+
+const LEVEL_SPECS: LevelSpec[] = [
+  { id: 1, name: 'First Shift', parcelsToSort: 10, unlock: 'Basic sorting', objectiveHint: 'Sort 10 local parcels' },
+  { id: 2, name: 'Morning Bags', parcelsToSort: 12, unlock: 'Work boots', objectiveHint: 'Sort 12 parcels' },
+  { id: 3, name: 'Label Reading', parcelsToSort: 15, unlock: 'Worker cap', objectiveHint: 'Read city labels carefully' },
+  { id: 4, name: 'Hurry Up', parcelsToSort: 16, unlock: 'Boss pressure', objectiveHint: 'Keep up with the conveyor!' },
+  { id: 5, name: 'First Cart', parcelsToSort: 18, unlock: 'Hand cart', objectiveHint: 'Sort 18 parcels' },
+  { id: 6, name: 'Same Route', parcelsToSort: 18, unlock: 'Route combo', objectiveHint: 'Chain same-city sorts' },
+  { id: 7, name: 'Belt Speed', parcelsToSort: 20, unlock: 'Slow-time power', objectiveHint: 'Faster belt — stay sharp' },
+  { id: 8, name: 'Mistake Control', parcelsToSort: 20, unlock: 'Better gloves', objectiveHint: 'Max 2 mistakes', maxMistakes: 2 },
+  { id: 9, name: 'Salary Day', parcelsToSort: 22, unlock: 'Shop intro', objectiveHint: 'Earn a big paycheck' },
+  { id: 10, name: 'Promotion Test', parcelsToSort: 22, unlock: 'Parcel Helper rank', objectiveHint: 'Pass the promotion test' },
+  { id: 11, name: 'Bigger Shift', parcelsToSort: 25, unlock: 'New uniform', objectiveHint: 'Sort 25 parcels' },
+  { id: 12, name: 'Combo Practice', parcelsToSort: 22, unlock: 'Bonus system', objectiveHint: 'Reach a x3 combo' },
+  { id: 13, name: 'Rush Hour', parcelsToSort: 26, unlock: 'Boss voice lines', objectiveHint: 'Survive the rush' },
+  { id: 14, name: 'Missed Parcel', parcelsToSort: 24, unlock: 'Warning zone', objectiveHint: 'Keep parcels off the belt end', maxMissed: 2 },
+  { id: 15, name: 'New City', parcelsToSort: 26, unlock: 'Multan route', objectiveHint: 'Sort to 4 cities', destinations: FOUR_CITIES },
+  { id: 16, name: 'Heavy Bag Intro', parcelsToSort: 24, unlock: 'Strength stat', objectiveHint: 'Heavy bags move slower' },
+  { id: 17, name: 'Double Salary', parcelsToSort: 26, unlock: '2x salary ads', objectiveHint: 'Big earning shift' },
+  { id: 18, name: 'Night Shift', parcelsToSort: 28, unlock: 'Scanner', objectiveHint: 'Low visibility labels' },
+  { id: 19, name: 'Fragile Box', parcelsToSort: 26, unlock: 'Fragile mechanic', objectiveHint: "Don't misplace fragile boxes" },
   {
-    id: 2,
-    name: 'Morning Bags',
-    destinations: [CITIES.lahore, CITIES.karachi, CITIES.islamabad],
-    parcelsToSort: 12,
-    spawnIntervalMs: 4800,
-    beltSpeed: 30,
-    maxMistakes: 3,
-    maxMissed: 3,
-    timeLimitSec: 55,
-    minScore: 95,
-    ...DEFAULT_SCORING,
-  },
-  {
-    id: 3,
-    name: 'Label Reading',
-    destinations: [CITIES.lahore, CITIES.karachi, CITIES.islamabad],
-    parcelsToSort: 15,
-    spawnIntervalMs: 4200,
-    beltSpeed: 34,
-    maxMistakes: 3,
-    maxMissed: 3,
-    timeLimitSec: 50,
-    minScore: 120,
-    ...DEFAULT_SCORING,
-  },
-  {
-    id: 4,
-    name: 'Hurry Up',
-    destinations: [CITIES.lahore, CITIES.karachi, CITIES.islamabad],
-    parcelsToSort: 18,
-    spawnIntervalMs: 3800,
-    beltSpeed: 38,
-    maxMistakes: 3,
+    id: 20,
+    name: 'Supervisor Check',
+    parcelsToSort: 28,
+    unlock: 'Safety vest',
+    objectiveHint: 'Earn at least 2 stars',
+    minStarsRequired: 2,
+    maxMistakes: 2,
     maxMissed: 2,
-    timeLimitSec: 48,
-    minScore: 140,
-    ...DEFAULT_SCORING,
   },
+  { id: 21, name: 'Fast Hands', parcelsToSort: 28, unlock: 'Speed bonus', objectiveHint: 'Sort quickly for bonuses' },
+  { id: 22, name: 'Cart Route', parcelsToSort: 28, unlock: 'Cart upgrade', objectiveHint: 'Load 5 parcels on your cart', minCartUses: 5 },
+  { id: 23, name: 'Wrong Label', parcelsToSort: 30, unlock: 'Label fix scanner', objectiveHint: 'Watch for wrong labels', destinations: FOUR_CITIES },
+  { id: 24, name: 'Local Rush', parcelsToSort: 30, unlock: 'Better cart', objectiveHint: 'Sort 30 parcels', destinations: FOUR_CITIES },
+  { id: 25, name: 'Sorting Worker Test', parcelsToSort: 28, unlock: 'Sorting Worker rank', objectiveHint: 'Final promotion test', destinations: FOUR_CITIES },
+  { id: 26, name: 'Bigger Warehouse', parcelsToSort: 32, unlock: 'Warehouse stage', objectiveHint: 'Bigger warehouse shift', destinations: FOUR_CITIES },
+  { id: 27, name: 'Two Rows', parcelsToSort: 32, unlock: 'UI pressure', objectiveHint: 'More parcels on belt', destinations: FOUR_CITIES },
   {
-    id: 5,
-    name: 'First Cart',
-    destinations: [CITIES.lahore, CITIES.karachi, CITIES.islamabad],
-    parcelsToSort: 20,
-    spawnIntervalMs: 3500,
-    beltSpeed: 42,
-    maxMistakes: 3,
-    maxMissed: 2,
-    timeLimitSec: 45,
-    minScore: 160,
-    ...DEFAULT_SCORING,
+    id: 28,
+    name: 'Perfect Shift',
+    parcelsToSort: 28,
+    unlock: 'Rare badge',
+    objectiveHint: 'Zero missed parcels!',
+    maxMissed: 0,
+    maxMistakes: 2,
+    destinations: FOUR_CITIES,
+  },
+  { id: 29, name: 'Salary Target', parcelsToSort: 30, unlock: 'Contract board preview', objectiveHint: 'Hit the salary target', destinations: FOUR_CITIES },
+  {
+    id: 30,
+    name: 'Job Offer',
+    parcelsToSort: 32,
+    unlock: 'SpeedBox Cargo job offer',
+    objectiveHint: 'Final local test',
+    destinations: FOUR_CITIES,
+    maxMistakes: 2,
+    maxMissed: 1,
   },
 ];
 
+export const LEVELS: LevelConfig[] = LEVEL_SPECS.map(buildLevel);
+
 export function getLevel(id: number): LevelConfig {
-  return LEVELS.find((level) => level.id === id) ?? LEVELS[0];
+  const clamped = Math.max(1, Math.min(id, MAX_LEVEL));
+  return LEVELS.find((level) => level.id === clamped) ?? LEVELS[0];
+}
+
+export function getLevelName(id: number): string {
+  return getLevel(id).name;
 }

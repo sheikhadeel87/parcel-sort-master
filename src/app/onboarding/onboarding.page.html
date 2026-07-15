@@ -1,0 +1,45 @@
+<ion-content [fullscreen]="true" class="onboarding-content">
+  <main class="onboarding-shell">
+    <header class="hero">
+      <span class="logo-icon">📦</span>
+      <h1>NEW WORKER</h1>
+      <p>Sign in at the cargo hub before your first shift</p>
+    </header>
+
+    <section class="form-panel">
+      <label class="field">
+        <span>YOUR NAME</span>
+        <input
+          type="text"
+          maxlength="24"
+          placeholder="e.g. Ali Khan"
+          [(ngModel)]="displayName"
+          (keyup.enter)="startCareer()"
+        />
+      </label>
+
+      <p class="error" *ngIf="error">{{ error }}</p>
+
+      <div class="avatar-pick">
+        <span class="pick-label">STARTING LOOK</span>
+        <div class="avatar-row">
+          <button
+            type="button"
+            *ngFor="let opt of avatarOptions"
+            class="avatar-opt"
+            [class.selected]="selectedAvatar === opt.id"
+            (click)="selectedAvatar = opt.id"
+          >
+            <span>{{ opt.icon }}</span>
+            <small>{{ opt.label }}</small>
+          </button>
+        </div>
+      </div>
+
+      <button class="start-btn" type="button" [disabled]="saving" (click)="startCareer()">
+        {{ saving ? 'SAVING…' : 'START FIRST SHIFT' }}
+      </button>
+      <p class="fine-print">Progress saves on this device. Cloud backup syncs periodically when online.</p>
+    </section>
+  </main>
+</ion-content>

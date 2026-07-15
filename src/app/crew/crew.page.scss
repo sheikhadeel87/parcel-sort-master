@@ -1,0 +1,18 @@
+@import '../shared/styles/hub-page.scss';
+
+.crew-intro p { margin: 0; font-size: 12px; color: #9eb6d8; line-height: 1.45; }
+
+.hub-card.on-shift { border-color: #4ade80; }
+
+.slot-btn {
+  flex: 0 0 58px;
+  min-height: 34px;
+  border-radius: 10px;
+  border: 2px solid #5ea8e8;
+  background: linear-gradient(#2f8fd4, #1a5fa8);
+  color: white;
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.slot-btn:disabled { opacity: 0.55; background: #122440; border-color: #3d5f8f; }

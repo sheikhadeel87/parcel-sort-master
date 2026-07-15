@@ -1,0 +1,55 @@
+<ion-content [fullscreen]="true" class="hub-page-content">
+  <main class="hub-shell">
+    <app-player-hud></app-player-hud>
+
+    <header class="page-header">
+      <div class="title-block">
+        <h1>🛒 CART UPGRADES</h1>
+        <p>From hand trolley to cargo truck — climb the vehicle ladder</p>
+      </div>
+      <button class="back-btn" type="button" (click)="goBack()">←</button>
+    </header>
+
+    <section class="hub-panel active-vehicle" *ngIf="activeVehicle">
+      <small>CURRENT VEHICLE</small>
+      <div class="active-row">
+        <span>{{ activeVehicle.icon }}</span>
+        <div>
+          <h3>{{ activeVehicle.name }}</h3>
+          <p *ngIf="activeStats.capacity > 0">
+            Carry {{ activeStats.capacity }} parcels · route bonus ×{{ activeStats.routeBonusMultiplier }}
+          </p>
+          <p *ngIf="activeStats.capacity <= 0">Equip an owned cart to load parcels during shifts</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-panel">
+      <h2 class="section-title">VEHICLE LADDER</h2>
+      <article
+        class="hub-card"
+        *ngFor="let vehicle of vehicles"
+        [class.locked]="!isUnlocked(vehicle)"
+        [class.equipped]="isEquipped(vehicle)"
+      >
+        <span class="icon">{{ vehicle.icon }}</span>
+        <div class="body">
+          <h3>{{ vehicle.name }}</h3>
+          <p>Unlock Lv {{ vehicle.unlockLevel }} · {{ vehicleCapacity(vehicle) }} slots · route ×{{ vehicleRouteMult(vehicle) }}</p>
+          <div class="meta">
+            <span class="reward">${{ vehicle.coinPrice | number }}</span>
+            <span *ngIf="isOwned(vehicle)">✓ OWNED</span>
+            <span *ngIf="isEquipped(vehicle)">ACTIVE</span>
+            <span class="locked-tag" *ngIf="!isUnlocked(vehicle)">🔒 Lv {{ vehicle.unlockLevel }}</span>
+            <span *ngIf="isUnlocked(vehicle) && !isOwned(vehicle)">AVAILABLE</span>
+          </div>
+        </div>
+        <button class="slot-btn" type="button" [disabled]="!isOwned(vehicle)" (click)="equip(vehicle)">
+          {{ isEquipped(vehicle) ? 'ON' : 'USE' }}
+        </button>
+      </article>
+      <button class="action-btn gold" type="button" (click)="openStore()">UPGRADE IN STORE</button>
+    </section>
+  </main>
+  <app-hub-nav active="home"></app-hub-nav>
+</ion-content>

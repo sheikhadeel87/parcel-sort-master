@@ -1,11 +1,11 @@
-<ion-content [fullscreen]="true" class="game-content">
+<ion-content [fullscreen]="true" [scrollY]="false" class="game-content">
   <main class="game-shell">
     <header class="mission-hud">
       <button class="player-card" type="button" (click)="goHome()" aria-label="Back to home">
         <span class="player-avatar">👷</span>
         <span class="level-copy">
-          <strong>LEVEL {{ levelId }}</strong>
-          <small>⭐ {{ stats.score | number }} / {{ stats.minScore }}</small>
+          <strong>LV {{ levelId }} · {{ levelName }}</strong>
+          <small>{{ currentRankTitle }} · ⭐ {{ stats.score | number }} / {{ stats.minScore }}</small>
         </span>
       </button>
 
@@ -13,7 +13,7 @@
         <span class="parcel-icon">📦</span>
         <span class="objective-copy">
           <small>OBJECTIVE</small>
-          <strong>Sort {{ stats.target }} local parcels</strong>
+          <strong>{{ objectiveHint }}</strong>
           <i><b [style.width.%]="objectivePercent"></b></i>
         </span>
         <span class="objective-count"><b>{{ stats.sorted }}</b>/{{ stats.target }}</span>
@@ -30,9 +30,24 @@
     </header>
 
     <section class="sub-hud">
+      <p class="coach-hint" [class.dismissed]="!showCoachHint" aria-live="polite">
+        {{ stats.cartCapacity > 0 ? 'Drop on CART (center) — auto-routes when full · or drag to city bins' : 'Hold a briefcase, drag down to matching bin ↓' }}
+      </p>
       <div class="sub-stat" *ngIf="stats.timeLeftSec !== null">
         <small>TIME</small>
         <strong>{{ stats.timeLeftSec }}s</strong>
+      </div>
+      <div class="sub-stat" *ngIf="stats.cartCapacity > 0">
+        <small>CART</small>
+        <strong>{{ stats.cartLoad }}/{{ stats.cartCapacity }}</strong>
+      </div>
+      <div class="sub-stat" *ngIf="stats.cartCapacity > 0 && levelId >= 22">
+        <small>LOADS</small>
+        <strong>{{ stats.cartUses }}/5</strong>
+      </div>
+      <div class="sub-stat" *ngIf="stats.routeStreak >= 3">
+        <small>ROUTE</small>
+        <strong>{{ stats.routeStreak }}× {{ stats.routeDestination | uppercase }}</strong>
       </div>
       <div class="sub-stat">
         <small>COMBO</small>
@@ -81,14 +96,40 @@
 
         <div class="salary-breakdown" *ngIf="rewards">
           <div class="salary-line"><span>Base Salary</span><strong>${{ rewards.baseSalary | number }}</strong></div>
+          <div class="salary-line rank-pay"><span>Rank Pay Tier</span><strong>${{ rankPayRate }}/lv</strong></div>
           <div class="salary-line bonus" *ngIf="rewards.speedBonus"><span>Speed Bonus</span><strong>+${{ rewards.speedBonus | number }}</strong></div>
           <div class="salary-line bonus" *ngIf="rewards.comboBonus"><span>Combo Bonus</span><strong>+${{ rewards.comboBonus | number }}</strong></div>
+          <div class="salary-line bonus" *ngIf="rewards.routeBonus"><span>Route Bonus</span><strong>+${{ rewards.routeBonus | number }}</strong></div>
           <div class="salary-line xp"><span>XP Earned</span><strong>+{{ rewards.xpEarned }} XP</strong></div>
           <div class="salary-total">
             <span>Total</span>
             <strong>${{ displaySalary | number }}</strong>
             <em *ngIf="salaryBonusClaimed">x{{ salaryMultiplier }} ad bonus applied!</em>
           </div>
+        </div>
+
+        <div class="promotion-banner" *ngIf="promotionRank">
+          <span class="promo-icon">{{ promotionRank.icon }}</span>
+          <div>
+            <small>{{ isPromotionTest ? 'PROMOTION TEST PASSED!' : 'PROMOTED!' }}</small>
+            <strong>{{ promotionRank.title | uppercase }}</strong>
+            <em>{{ promotionRank.location }}</em>
+          </div>
+        </div>
+
+        <div class="unlock-banner" *ngIf="levelUnlock || unlockedGear.length">
+          <small>UNLOCKED</small>
+          <strong *ngIf="levelUnlock">{{ levelUnlock }}</strong>
+          <strong *ngIf="unlockedGear.length">{{ unlockedGear.join(' · ') }}</strong>
+        </div>
+
+        <div class="job-offer" *ngIf="levelId === 30">
+          <h3>NEW JOB OFFER</h3>
+          <p><strong>Company:</strong> SpeedBox Cargo</p>
+          <p><strong>Position:</strong> Sorting Worker</p>
+          <p><strong>Location:</strong> Karachi National Warehouse</p>
+          <p class="salary-bump">Salary: +35%</p>
+          <p class="mechanic-note">New mechanic: Heavy parcels &amp; route targets</p>
         </div>
 
         <div class="ad-actions" *ngIf="rewards">
@@ -110,7 +151,8 @@
           </button>
         </div>
 
-        <button class="primary-action" type="button" (click)="nextLevel()">NEXT SHIFT →</button>
+        <button class="primary-action" type="button" *ngIf="hasNextLevel" (click)="nextLevel()">NEXT SHIFT →</button>
+        <button class="primary-action" type="button" *ngIf="!hasNextLevel" (click)="goHome()">ACCEPT JOB →</button>
         <button class="secondary-action" type="button" (click)="retryLevel()">REPLAY</button>
         <button class="ghost-action" type="button" (click)="goHome()">BACK TO CARGO HUB</button>
       </div>
@@ -121,6 +163,11 @@
         <div class="end-icon">📦</div>
         <h2>SHIFT FAILED</h2>
         <p class="fail-reason">Reason: {{ failReason }}</p>
+
+        <div class="stars-earned partial" *ngIf="starLabel && !levelWon">
+          <small>Stars Earned</small>
+          <strong>{{ starLabel }}</strong>
+        </div>
 
         <div class="result-grid compact">
           <div><small>Sorted</small><strong>{{ stats.sorted }}/{{ stats.target }}</strong></div>

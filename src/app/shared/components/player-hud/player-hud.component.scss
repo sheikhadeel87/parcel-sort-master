@@ -1,0 +1,143 @@
+.top-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 10px 6px;
+  color: white;
+}
+
+button { font: inherit; }
+
+.profile-chip,
+.wallet,
+.settings-btn {
+  border: 2px solid #38527b;
+  box-shadow: inset 0 0 0 2px #0b1830, 0 3px 8px #0009;
+  background: linear-gradient(#24395e, #101c38);
+}
+
+.profile-chip {
+  height: 55px;
+  min-width: 210px;
+  flex: 1 1 43%;
+  border-radius: 29px;
+  padding: 3px 12px 3px 4px;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #aee8ff;
+  border: 3px solid white;
+  font-size: 29px;
+}
+
+.level-star {
+  color: #fff;
+  background: #f6ae08;
+  clip-path: polygon(50% 0, 61% 33%, 96% 35%, 68% 56%, 79% 91%, 50% 71%, 21% 91%, 32% 56%, 4% 35%, 39% 33%);
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+
+.xp-block strong { display: block; font-size: 11px; line-height: 1.2; }
+.xp-block small { display: block; font-size: 9px; color: #9eb6d8; margin-top: 2px; }
+
+.progress-track {
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: #030a1b;
+  overflow: hidden;
+}
+
+.progress-track i {
+  display: block;
+  height: 100%;
+  min-width: 5%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1399ff, #6d35ff, #e8f9ff);
+  box-shadow: 0 0 7px #24b5ff;
+}
+
+.wallets {
+  display: flex;
+  gap: 7px;
+  flex: 1 1 37%;
+}
+
+.wallet {
+  height: 47px;
+  flex: 1;
+  min-width: 100px;
+  border-radius: 24px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 3px 5px;
+}
+
+.wallet-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #ffcc25;
+  border-radius: 50%;
+  background: #e98d03;
+  border: 3px solid #ffdb48;
+}
+
+.gem-wallet .wallet-icon {
+  color: #ef61ff;
+  background: transparent;
+  border: 0;
+  font-size: 29px;
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 28px;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 24px;
+  background: linear-gradient(#76df4b, #22a91e);
+  border: 2px solid #a7f684;
+}
+
+.settings-btn {
+  width: 47px;
+  height: 47px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 25px;
+}
+
+@media (max-width: 620px) {
+  .top-hud { gap: 4px; padding-inline: 5px; }
+  .profile-chip { min-width: 0; flex-basis: 46%; padding-right: 7px; }
+  .avatar { width: 42px; height: 42px; font-size: 25px; }
+  .level-star { width: 31px; height: 31px; }
+  .xp-block strong { font-size: 9px; }
+  .wallets { gap: 3px; }
+  .wallet { min-width: 0; padding: 2px; font-size: 11px; }
+  .wallet-icon { width: 27px; height: 27px; }
+  .plus { width: 20px; height: 23px; font-size: 18px; }
+  .gem-wallet .wallet-icon { font-size: 22px; }
+  .settings-btn { width: 43px; height: 43px; font-size: 20px; }
+}

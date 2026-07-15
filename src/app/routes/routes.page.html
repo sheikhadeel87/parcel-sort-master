@@ -1,0 +1,38 @@
+<ion-content [fullscreen]="true" class="hub-page-content">
+  <main class="hub-shell">
+    <app-player-hud></app-player-hud>
+
+    <header class="page-header">
+      <div class="title-block">
+        <h1>🌍 WORLD ROUTES</h1>
+        <p>{{ unlockedCount() }} / {{ routes.length }} routes unlocked</p>
+      </div>
+      <button class="back-btn" type="button" (click)="goBack()">←</button>
+    </header>
+
+    <section class="hub-panel map-panel">
+      <div class="map-visual">🗺️</div>
+      <p><strong>{{ currentChapter }}</strong> — {{ currentRankTitle }} career stage</p>
+      <p>Start local, grow international. Each route unlocks at higher career levels.</p>
+    </section>
+
+    <section class="hub-panel">
+      <article class="hub-card" *ngFor="let route of routes" [class.locked]="!isUnlocked(route)">
+        <span class="icon">{{ route.icon }}</span>
+        <div class="body">
+          <h3>{{ route.name }}</h3>
+          <p>{{ route.from }} → {{ route.to }} · {{ route.parcels }} parcels/shift</p>
+          <div class="meta">
+            <span class="reward">+${{ route.incomePerShift }}/shift</span>
+            <span class="locked-tag" *ngIf="!isUnlocked(route)">🔒 Lv {{ route.unlockLevel }}</span>
+            <span *ngIf="isUnlocked(route)">✓ ACTIVE</span>
+          </div>
+        </div>
+        <button class="slot-btn" type="button" [disabled]="!isUnlocked(route)" (click)="startRoute(route)">
+          FLY
+        </button>
+      </article>
+    </section>
+  </main>
+  <app-hub-nav active="routes"></app-hub-nav>
+</ion-content>

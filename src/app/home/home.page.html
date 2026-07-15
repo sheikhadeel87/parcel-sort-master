@@ -6,7 +6,8 @@
           <span class="avatar">👷</span>
           <span class="level-star">{{ playerLevel }}</span>
           <span class="xp-block">
-            <strong>{{ progress.xp | number }} / {{ nextLevelXp | number }} XP</strong>
+            <strong>{{ playerName }}</strong>
+            <small>{{ progress.xp | number }} / {{ nextLevelXp | number }} XP</small>
             <span class="progress-track"><i [style.width.%]="xpPercent"></i></span>
           </span>
         </button>
@@ -39,10 +40,12 @@
       </button>
 
       <header class="game-logo" aria-label="Parcel Sort Master, Baggage to Boss">
-        <span>PARCEL</span>
-        <span>SORT</span>
-        <span>MASTER</span>
-        <small>★ &nbsp; Baggage to Boss &nbsp; ★</small>
+        <div class="logo-title" aria-hidden="true">
+          <span>PARCEL</span>
+          <span>SORT</span>
+          <span>MASTER</span>
+        </div>
+        <small>★ Baggage to Boss ★</small>
       </header>
 
       <div class="hero-bottom">
@@ -54,11 +57,11 @@
     </section>
 
     <section class="menu-grid" aria-label="Game menu">
-      <button class="menu-card purple" type="button"><span>🧥</span><strong>AVATAR<br>WARDROBE</strong></button>
-      <button class="menu-card blue" type="button"><span>🛒</span><strong>CART<br>UPGRADES</strong><em>2</em></button>
-      <button class="menu-card green" type="button"><span>📋</span><strong>CARGO<br>CONTRACTS</strong><em>1</em></button>
-      <button class="menu-card cyan" type="button"><span>🌍</span><strong>WORLD<br>ROUTES</strong></button>
-      <button class="menu-card orange" type="button"><span>🏢</span><strong>COMPANY</strong></button>
+      <button class="menu-card purple" type="button" (click)="openWardrobe()"><span>🧥</span><strong>AVATAR<br>WARDROBE</strong></button>
+      <button class="menu-card blue" type="button" (click)="openCartUpgrades()"><span>🛒</span><strong>CART<br>UPGRADES</strong><em *ngIf="ownedVehicleCount">{{ ownedVehicleCount }}</em></button>
+      <button class="menu-card green" type="button" (click)="openContracts()"><span>📋</span><strong>CARGO<br>CONTRACTS</strong><em>1</em></button>
+      <button class="menu-card cyan" type="button" (click)="openRoutes()"><span>🌍</span><strong>WORLD<br>ROUTES</strong></button>
+      <button class="menu-card orange" type="button" (click)="openCompany()"><span>🏢</span><strong>COMPANY</strong></button>
       <button class="menu-card violet" type="button" (click)="openMarketplace()"><span>🧰</span><strong>SHOP</strong></button>
     </section>
 
@@ -66,26 +69,29 @@
       <h2>🚩 YOUR JOURNEY</h2>
       <div class="journey-content">
         <div class="rank-panel">
-          <span class="rank-avatar">👷</span>
-          <div><small>CURRENT RANK</small><strong>{{ currentRank }}</strong><span class="stars">★ ☆ ☆</span></div>
+          <span class="rank-avatar">{{ currentRank.icon }}</span>
+          <div>
+            <small>CURRENT RANK · {{ currentChapter }}</small>
+            <strong>{{ currentRankTitle }}</strong>
+            <span class="stars">{{ prestigeStars }}</span>
+          </div>
         </div>
         <div class="rank-progress">
-          <small>NEXT RANK</small><strong>{{ nextRank }}</strong><span class="rank-badge">⬡</span><b>{{ xpRemaining | number }} XP TO GO</b>
+          <small>NEXT RANK</small>
+          <strong>{{ nextRankTitle }}</strong>
+          <span class="rank-badge">⬡</span>
+          <span class="rank-track"><i [style.width.%]="rankProgress"></i></span>
+          <b *ngIf="levelsToPromotion">{{ levelsToPromotion }} LEVELS TO GO</b>
+          <b *ngIf="!levelsToPromotion">MAX RANK</b>
         </div>
         <div class="vehicle-path">
-          <div><span>🚐</span><small>VAN</small><i>✓</i></div><b>→</b>
-          <div><span>🚚</span><small>TRUCK</small><i class="dots">•••••</i></div><b>→</b>
+          <div><span>{{ equippedVehicleIcon }}</span><small>CART</small><i *ngIf="equippedVehicleIcon !== '🚶'">✓</i></div><b>→</b>
+          <div><span>{{ nextVehicleIcon }}</span><small>{{ nextVehicleLabel }}</small><i class="dots">•••</i></div><b>→</b>
           <div class="locked"><span>✈</span><small>CARGO PLANE<br>LOCKED</small><i>🔒</i></div>
         </div>
       </div>
     </section>
   </main>
 
-  <nav class="bottom-nav" aria-label="Primary navigation">
-    <button class="active" type="button"><span>⌂</span><strong>HOME</strong></button>
-    <button type="button"><span>🌍</span><strong>ROUTES</strong></button>
-    <button type="button"><span>📋</span><strong>CONTRACTS</strong></button>
-    <button type="button"><span>👥</span><strong>CREW</strong><em>3</em></button>
-    <button type="button" (click)="openMarketplace()"><span>🛒</span><strong>STORE</strong></button>
-  </nav>
+  <app-hub-nav active="home"></app-hub-nav>
 </ion-content>

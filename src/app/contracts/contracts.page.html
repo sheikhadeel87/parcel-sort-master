@@ -1,0 +1,47 @@
+<ion-content [fullscreen]="true" class="hub-page-content">
+  <main class="hub-shell">
+    <app-player-hud></app-player-hud>
+
+    <header class="page-header">
+      <div class="title-block">
+        <h1>📋 CARGO CONTRACTS</h1>
+        <p>{{ availableCount() }} contracts available on the board</p>
+      </div>
+      <button class="back-btn" type="button" (click)="goBack()">←</button>
+    </header>
+
+    <section class="hub-panel board-intro">
+      <p>Accept sorting missions from local hubs and airline alliances. Higher-level players broadcast bigger jobs.</p>
+    </section>
+
+    <section class="hub-panel">
+      <article
+        class="hub-card"
+        *ngFor="let contract of contracts"
+        [class.locked]="isLocked(contract)"
+        [class.urgent]="contract.urgent"
+      >
+        <span class="icon">{{ contract.urgent ? '🔥' : '📦' }}</span>
+        <div class="body">
+          <h3>{{ contract.title }}</h3>
+          <p>{{ contract.employer }} · {{ contract.route }}</p>
+          <div class="meta">
+            <span class="reward">+${{ contract.reward | number }}</span>
+            <span>+{{ contract.xp }} XP</span>
+            <span>{{ contract.parcels }} parcels</span>
+            <span class="locked-tag" *ngIf="isLocked(contract)">🔒 Lv {{ contract.unlockLevel }}</span>
+          </div>
+        </div>
+        <button
+          class="slot-btn"
+          type="button"
+          [disabled]="!isAvailable(contract)"
+          (click)="accept(contract)"
+        >
+          {{ acceptedIds.has(contract.id) ? 'DONE' : 'ACCEPT' }}
+        </button>
+      </article>
+    </section>
+  </main>
+  <app-hub-nav active="contracts"></app-hub-nav>
+</ion-content>

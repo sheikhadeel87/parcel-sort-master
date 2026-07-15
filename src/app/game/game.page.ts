@@ -9,11 +9,17 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import Phaser from 'phaser';
-import { getLevel } from './data/levels';
+import { getLevel, MAX_LEVEL } from './data/levels';
 import { GameBridge, GameStats } from './game-bridge';
 import { GAME_HEIGHT, GAME_WIDTH } from './scenes/game-layout';
 import { SortingScene } from './scenes/sorting-scene';
 import { GameProgressService } from '../services/game-progress.service';
+import { CartService } from '../services/cart.service';
+import { CareerService } from '../services/career.service';
+import { ProgressSyncService } from '../services/progress-sync.service';
+import { CareerRank } from '../shared/data/career-ranks';
+import { MarketplaceService } from '../services/marketplace.service';
+import { RewardedAdService } from '../services/rewarded-ad.service';
 import {
   calculateShiftRewards,
   calculateStars,
@@ -31,6 +37,9 @@ export class GamePage implements AfterViewInit, OnDestroy {
   @ViewChild('gameHost', { static: true }) gameHost!: ElementRef<HTMLDivElement>;
 
   levelId = 1;
+  levelName = 'First Shift';
+  objectiveHint = '';
+  levelUnlock = '';
   stats: GameStats = {
     score: 0,
     sorted: 0,
@@ -42,6 +51,13 @@ export class GamePage implements AfterViewInit, OnDestroy {
     comboMultiplier: 1,
     comboStreak: 0,
     bestCombo: 1,
+    cartLoad: 0,
+    cartCapacity: 0,
+    routeStreak: 0,
+    routeDestination: null,
+    routeBonusEarned: 0,
+    cartUses: 0,
+    vehicleName: '',
   };
 
   levelEnded = false;
@@ -58,6 +74,10 @@ export class GamePage implements AfterViewInit, OnDestroy {
   showLuckyOffer = false;
   continueUsed = false;
   totalCoins = 0;
+  showCoachHint = true;
+  unlockedGear: string[] = [];
+  promotionRank: CareerRank | null = null;
+  isPromotionTest = false;
 
   private game?: Phaser.Game;
   private routeSub?: Subscription;
@@ -66,7 +86,12 @@ export class GamePage implements AfterViewInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private ngZone: NgZone,
-    private progressService: GameProgressService
+    private progressService: GameProgressService,
+    private marketplace: MarketplaceService,
+    private cartService: CartService,
+    private careerService: CareerService,
+    private syncService: ProgressSyncService,
+    private adService: RewardedAdService
   ) {}
 
   ngAfterViewInit(): void {
@@ -99,7 +124,12 @@ export class GamePage implements AfterViewInit, OnDestroy {
   }
 
   nextLevel(): void {
+    if (!this.hasNextLevel) return;
     this.router.navigate(['/game', this.levelId + 1]);
+  }
+
+  get hasNextLevel(): boolean {
+    return this.levelId < MAX_LEVEL;
   }
 
   openMarketplace(): void {
@@ -131,6 +161,14 @@ export class GamePage implements AfterViewInit, OnDestroy {
     return this.endMessage || 'Shift requirements not met';
   }
 
+  get currentRankTitle(): string {
+    return this.careerService.getCurrentRank(this.levelId).title;
+  }
+
+  get rankPayRate(): number {
+    return this.careerService.getSalaryRate(this.levelId);
+  }
+
   togglePause(): void {
     if (!this.game || this.levelEnded) return;
     this.paused = !this.paused;
@@ -138,16 +176,23 @@ export class GamePage implements AfterViewInit, OnDestroy {
     else this.game.scene.resume('SortingScene');
   }
 
-  watchAdDoubleSalary(): void {
-    this.claimSalaryBonus(2);
+  async watchAdDoubleSalary(): Promise<void> {
+    if (!this.canClaimSalaryBonus) return;
+    const watched = await this.adService.showRewardedAd('salary_2x');
+    if (watched) this.claimSalaryBonus(2);
   }
 
-  watchAdTripleSalary(): void {
-    this.claimSalaryBonus(3);
+  async watchAdTripleSalary(): Promise<void> {
+    if (!this.canClaimSalaryBonus) return;
+    const watched = await this.adService.showRewardedAd('salary_3x');
+    if (watched) this.claimSalaryBonus(3);
   }
 
-  watchAdContinue(): void {
+  async watchAdContinue(): Promise<void> {
     if (this.continueUsed || this.levelWon) return;
+
+    const watched = await this.adService.showRewardedAd('continue_shift');
+    if (!watched) return;
 
     const scene = this.game?.scene.getScene('SortingScene') as SortingScene | undefined;
     if (!scene?.continueShift()) return;
@@ -178,10 +223,17 @@ export class GamePage implements AfterViewInit, OnDestroy {
     this.salaryBonusClaimed = false;
     this.showLuckyOffer = false;
     this.continueUsed = false;
+    this.showCoachHint = true;
+    this.unlockedGear = [];
+    this.promotionRank = null;
+    this.isPromotionTest = false;
   }
 
   private initGame(): void {
     const level = getLevel(this.levelId);
+    this.levelName = level.name;
+    this.objectiveHint = level.objectiveHint ?? `Sort ${level.parcelsToSort} parcels`;
+    this.levelUnlock = level.unlock ?? '';
     this.paused = false;
     this.mistakePips = Array.from({ length: level.maxMistakes }, (_, i) => i + 1);
     this.maxMissed = level.maxMissed;
@@ -198,6 +250,13 @@ export class GamePage implements AfterViewInit, OnDestroy {
       comboMultiplier: 1,
       comboStreak: 0,
       bestCombo: 1,
+      cartLoad: 0,
+      cartCapacity: 0,
+      routeStreak: 0,
+      routeDestination: null,
+      routeBonusEarned: 0,
+      cartUses: 0,
+      vehicleName: '',
     };
 
     GameBridge.onStatsUpdate = (stats) => {
@@ -206,21 +265,55 @@ export class GamePage implements AfterViewInit, OnDestroy {
       });
     };
 
+    GameBridge.onDragStart = () => {
+      this.ngZone.run(() => {
+        this.showCoachHint = false;
+      });
+    };
+
     GameBridge.onLevelEnd = (won, stats, message) => {
       this.ngZone.run(() => {
         this.stats = stats;
         this.levelEnded = true;
-        this.levelWon = won;
         this.endMessage = message;
 
         if (won) {
           const stars = calculateStars(stats, true);
+          const level = getLevel(this.levelId);
+
+          if (level.minStarsRequired && stars < level.minStarsRequired) {
+            this.levelWon = false;
+            this.endMessage = `Need at least ${level.minStarsRequired} stars to pass!`;
+            this.rewards = null;
+            this.starLabel = starDisplay(stars);
+            return;
+          }
+
+          const minCartUses = level.minCartUses ?? 0;
+          if (minCartUses > 0 && stats.cartUses < minCartUses) {
+            this.levelWon = false;
+            this.endMessage = `Use your cart for at least ${minCartUses} parcels!`;
+            this.rewards = null;
+            this.starLabel = starDisplay(stars);
+            return;
+          }
+
+          this.levelWon = true;
           const rewards = calculateShiftRewards(this.levelId, stats, stars);
           this.rewards = rewards;
           this.starLabel = starDisplay(stars);
           this.showLuckyOffer = this.levelId % 5 === 0;
           const result = this.progressService.recordLevelComplete(this.levelId, rewards);
+          const grantedIds = this.marketplace.grantLevelUnlocks(this.levelId);
+          this.unlockedGear = grantedIds
+            .map((id) => this.marketplace.getItem(id)?.name ?? id)
+            .filter(Boolean);
           this.totalCoins = result.progress.coins;
+          this.promotionRank = this.careerService.checkPromotion(this.levelId);
+          this.isPromotionTest = this.careerService.isPromotionMilestone(this.levelId);
+          this.syncService.flushSoon();
+        } else {
+          this.levelWon = false;
         }
       });
     };
@@ -239,7 +332,8 @@ export class GamePage implements AfterViewInit, OnDestroy {
         height: GAME_HEIGHT,
       },
       input: {
-        activePointers: 1,
+        activePointers: 3,
+        touch: { capture: true },
       },
       render: {
         antialias: true,
@@ -248,7 +342,10 @@ export class GamePage implements AfterViewInit, OnDestroy {
       },
     });
 
-    this.game.scene.start('SortingScene', { level });
+    this.game.scene.start('SortingScene', {
+      level,
+      vehicleStats: this.cartService.getEquippedStats(),
+    });
   }
 
   private destroyGame(): void {

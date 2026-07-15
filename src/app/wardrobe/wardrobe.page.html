@@ -1,0 +1,206 @@
+<ion-content [fullscreen]="true" class="hub-page-content wardrobe-content">
+  <main class="wardrobe-shell">
+    <header class="wardrobe-topbar">
+      <button class="back-btn" type="button" (click)="goBack()" aria-label="Go back">←</button>
+      <div>
+        <h1>CUSTOMIZE AVATAR</h1>
+        <p>Earn role uniforms from levels, then buy and equip your best look.</p>
+      </div>
+      <div class="wallet-strip">
+        <span class="wallet gem">◆ {{ progress.gems | number }}</span>
+        <span class="wallet coin">● {{ progress.coins | number }}</span>
+      </div>
+    </header>
+
+    <section class="wardrobe-layout">
+      <aside class="slot-rail" aria-label="Avatar categories">
+        <button class="rail-btn active" type="button">
+          <span>👕</span>
+          <strong>OUTFIT</strong>
+        </button>
+        <button class="rail-btn" type="button">
+          <span>💇</span>
+          <strong>HAIR</strong>
+        </button>
+        <button class="rail-btn" type="button">
+          <span>🧢</span>
+          <strong>HAT</strong>
+        </button>
+        <button class="rail-btn" type="button">
+          <span>🕶</span>
+          <strong>ACCESS</strong>
+        </button>
+        <button class="rail-btn" type="button">
+          <span>🪪</span>
+          <strong>BADGE</strong>
+        </button>
+        <button class="rail-btn" type="button">
+          <span>👞</span>
+          <strong>SHOES</strong>
+        </button>
+      </aside>
+
+      <section class="avatar-preview hub-panel">
+        <div class="airport-glass"></div>
+        <div class="avatar-card" [style.--accent]="selectedStyle.accent">
+          <span class="avatar-shadow"></span>
+          <div class="avatar-figure" aria-label="Selected avatar preview">
+            <span class="avatar-head">{{ selectedStyle.pose }}</span>
+            <span class="torso">
+              <i class="shirt" [style.background]="selectedStyle.shirt"></i>
+              <i class="tie" [style.background]="selectedStyle.tie"></i>
+              <i class="vest" [style.background]="selectedStyle.accent"></i>
+              <b>{{ selectedStyle.badge }}</b>
+            </span>
+            <span class="legs">
+              <i [style.background]="selectedStyle.pants"></i>
+              <i [style.background]="selectedStyle.pants"></i>
+            </span>
+            <span class="shoe-row">
+              <i [style.background]="selectedStyle.shoes"></i>
+              <i [style.background]="selectedStyle.shoes"></i>
+            </span>
+          </div>
+        </div>
+        <div class="preview-copy">
+          <span class="eyebrow">Now previewing</span>
+          <h2>{{ selectedItem.name }}</h2>
+          <p>{{ selectedStyle.roleNote }}</p>
+          <small>Equipped: {{ equippedName }}</small>
+        </div>
+      </section>
+
+      <section class="customizer-panel hub-panel">
+        <div class="tabs">
+          <button type="button" [class.active]="activeTab === 'uniform'" (click)="selectTab('uniform')">
+            UNIFORM
+          </button>
+          <button type="button" [class.active]="activeTab === 'jacket'" (click)="selectTab('jacket')">
+            JACKET
+          </button>
+        </div>
+
+        <div class="avatar-grid">
+          <button
+            class="avatar-option"
+            type="button"
+            *ngFor="let item of filteredItems"
+            [class.selected]="selectedItemId === item.id"
+            [class.equipped]="isEquipped(item)"
+            [class.locked]="isLocked(item)"
+            (click)="selectItem(item)"
+          >
+            <span class="mini-worker" [style.--accent]="(isLocked(item) ? '#475569' : selectedItemId === item.id ? selectedStyle.accent : '#64748b')">
+              {{ item.icon }}
+            </span>
+            <strong>{{ item.name }}</strong>
+            <small *ngIf="isEquipped(item)">✓ Equipped</small>
+            <small *ngIf="!isEquipped(item) && isOwned(item)">Owned</small>
+            <small *ngIf="!isOwned(item) && !isLocked(item)">{{ item.coinPrice }} coins</small>
+            <small *ngIf="isLocked(item)">Lv {{ item.unlockLevel }}</small>
+          </button>
+        </div>
+
+        <div class="parts-section">
+          <h3>SHIRT</h3>
+          <div class="swatches">
+            <span [style.background]="selectedStyle.shirt"></span>
+            <span style="background: #bfdbfe"></span>
+            <span style="background: #52525b"></span>
+            <span style="background: #111827"></span>
+          </div>
+        </div>
+
+        <div class="parts-section">
+          <h3>TIE</h3>
+          <div class="mini-parts">
+            <span [style.background]="selectedStyle.tie"></span>
+            <span style="background: #991b1b"></span>
+            <span style="background: #111827"></span>
+            <span style="background: #6b7280"></span>
+            <span style="background: #1e3a8a"></span>
+          </div>
+        </div>
+
+        <div class="parts-section">
+          <h3>ACCESSORIES</h3>
+          <div class="accessory-row">
+            <button
+              class="accessory-chip"
+              type="button"
+              *ngFor="let item of accessoryItems"
+              [class.owned]="isOwned(item)"
+              [class.locked]="isLocked(item)"
+              (click)="primaryAction(item)"
+            >
+              <span>{{ item.icon }}</span>
+              <small>{{ isOwned(item) ? 'Owned' : 'Lv ' + item.unlockLevel }}</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="purchase-card">
+          <div>
+            <span class="eyebrow">Selected look</span>
+            <strong>{{ selectedItem.name }}</strong>
+            <small>Unlock Lv {{ selectedItem.unlockLevel }} · {{ selectedPriceLabel }}</small>
+          </div>
+
+          <button
+            class="action-btn gold"
+            type="button"
+            *ngIf="isOwned(selectedItem)"
+            [disabled]="isEquipped(selectedItem)"
+            (click)="equip(selectedItem)"
+          >
+            {{ isEquipped(selectedItem) ? 'EQUIPPED' : 'SAVE LOOK' }}
+          </button>
+
+          <button
+            class="action-btn gold"
+            type="button"
+            *ngIf="!isOwned(selectedItem)"
+            [disabled]="!canBuySelectedWithCoins"
+            (click)="buySelected('coins')"
+          >
+            BUY {{ selectedItem.coinPrice | number }}
+          </button>
+
+          <button
+            class="gem-buy"
+            type="button"
+            *ngIf="!isOwned(selectedItem)"
+            [disabled]="!canBuySelectedWithGems"
+            (click)="buySelected('gems')"
+          >
+            ◆ {{ gemPrice(selectedItem) | number }}
+          </button>
+        </div>
+
+        <p class="wardrobe-message" *ngIf="wardrobeMessage">{{ wardrobeMessage }}</p>
+      </section>
+    </section>
+
+    <section class="hub-panel looks-panel">
+      <div class="looks-heading">
+        <h2>MY LOOKS</h2>
+        <button type="button" (click)="openStore()">OPEN FULL STORE</button>
+      </div>
+      <div class="looks-row">
+        <button
+          class="look-card"
+          type="button"
+          *ngFor="let item of items"
+          [class.active]="isEquipped(item)"
+          [class.locked]="!isOwned(item)"
+          (click)="primaryAction(item)"
+        >
+          <span>{{ item.icon }}</span>
+          <strong>{{ item.name }}</strong>
+          <small>{{ isOwned(item) ? 'Tap to wear' : 'Earn / buy' }}</small>
+        </button>
+      </div>
+    </section>
+  </main>
+  <app-hub-nav active="home"></app-hub-nav>
+</ion-content>

@@ -1,0 +1,81 @@
+<ion-content [fullscreen]="true" class="hub-page-content">
+  <main class="hub-shell">
+    <app-player-hud></app-player-hud>
+
+    <header class="page-header">
+      <div class="title-block">
+        <h1>🏢 COMPANY</h1>
+        <p>Your cargo career at a glance</p>
+      </div>
+      <button class="back-btn" type="button" (click)="goBack()">←</button>
+    </header>
+
+    <section class="hub-panel company-hero">
+      <span class="company-icon">{{ rank.icon }}</span>
+      <h2>Local Cargo Co.</h2>
+      <p class="chapter-tag">{{ rank.chapter }}</p>
+      <p class="rank-title">{{ rank.title | uppercase }}</p>
+      <p class="location">{{ rank.location }}</p>
+      <p class="salary-tier">Pay tier: ${{ salaryRate }} / level</p>
+    </section>
+
+    <section class="hub-panel rank-progress-panel">
+      <small>RANK PROGRESS</small>
+      <div class="rank-bar"><i [style.width.%]="rankProgress"></i></div>
+      <p *ngIf="nextRank">{{ rankProgress }}% toward {{ nextRank.title }}</p>
+    </section>
+
+    <section class="hub-panel stats-grid">
+      <div class="stat-box">
+        <small>REPUTATION</small>
+        <strong>{{ reputation }}%</strong>
+      </div>
+      <div class="stat-box">
+        <small>COMPANY VALUE</small>
+        <strong>${{ companyValue | number }}</strong>
+      </div>
+      <div class="stat-box">
+        <small>SHIFTS DONE</small>
+        <strong>{{ progress.completedLevels.length }}</strong>
+      </div>
+      <div class="stat-box">
+        <small>TOTAL STARS</small>
+        <strong>{{ totalStars }} ⭐</strong>
+      </div>
+    </section>
+
+    <section class="hub-panel" *ngIf="nextRank">
+      <h3 class="section-title">NEXT PROMOTION</h3>
+      <article class="hub-card">
+        <span class="icon">{{ nextRank.icon }}</span>
+        <div class="body">
+          <h3>{{ nextRank.title }}</h3>
+          <p>{{ nextRank.location }} · {{ nextRank.chapter }}</p>
+          <div class="meta">
+            <span>Unlock at Level {{ nextRank.minLevel }}</span>
+            <span>Pay: ${{ nextRank.salaryRate }}/lv</span>
+            <span>{{ nextRank.minLevel - playerLevel }} levels to go</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="hub-panel">
+      <h3 class="section-title">CAREER LADDER</h3>
+      <article
+        class="hub-card compact-rank"
+        *ngFor="let step of careerLadder"
+        [class.reached]="isRankReached(step.minLevel)"
+        [class.current]="isCurrentRank(step.stage)"
+      >
+        <span class="icon">{{ step.icon }}</span>
+        <div class="body">
+          <h3>{{ step.title }}</h3>
+          <p>Lv {{ step.minLevel }}–{{ step.maxLevel > 999 ? '∞' : step.maxLevel }} · {{ step.chapter }}</p>
+        </div>
+        <span class="rank-check" *ngIf="isRankReached(step.minLevel)">✓</span>
+      </article>
+    </section>
+  </main>
+  <app-hub-nav active="home"></app-hub-nav>
+</ion-content>

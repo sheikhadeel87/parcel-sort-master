@@ -1,6 +1,6 @@
 .game-content { --background: #030a16; font-family: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; }
 button { font: inherit; }
-.game-shell { position:relative; width:min(100%, 430px); height:100%; min-height:680px; margin:auto; overflow:hidden; border-radius:0 0 30px 30px; background:#071426; box-shadow:0 0 40px #000; }
+.game-shell { position:relative; display:flex; flex-direction:column; width:min(100%, 430px); height:100%; min-height:680px; margin:auto; overflow:hidden; border-radius:0 0 30px 30px; background:#071426; box-shadow:0 0 40px #000; }
 
 .mission-hud { position:relative; z-index:10; height:105px; display:grid; grid-template-columns:1fr 1.55fr 58px; gap:8px; align-items:center; padding:max(9px,env(safe-area-inset-top)) 9px 9px; background:linear-gradient(180deg,#09244d,#0a315f 75%,#061b37); border-bottom:4px solid #143f70; box-shadow:0 6px 12px #0009; color:white; }
 .player-card,.objective-card,.pause-button { border:2px solid #315d91; background:linear-gradient(145deg,#143e70,#081d3e); box-shadow:inset 0 0 0 2px #0a2348,0 3px 7px #0008; }
@@ -11,8 +11,12 @@ button { font: inherit; }
 .parcel-icon{font-size:30px}.objective-copy{display:grid;gap:3px;min-width:0}.objective-copy small{font-size:10px;text-align:center;font-weight:900}.objective-copy strong{font-size:13px;line-height:1.05;white-space:nowrap}.objective-copy i{height:10px;border-radius:8px;background:#061329;border:1px solid #183c67;overflow:hidden}.objective-copy b{display:block;min-width:4%;height:100%;border-radius:inherit;background:linear-gradient(#ffcf2b,#f29c00);box-shadow:0 0 6px #ffb000}.objective-count{align-self:end;padding-bottom:7px;font-size:13px}.objective-count b{font-size:24px;color:#ffd238}
 .pause-button{width:54px;height:62px;border-radius:17px;color:white;font-size:30px;font-weight:1000;border-color:#4b86bd;text-shadow:0 2px #000;background:linear-gradient(#2674bd,#0c4690);box-shadow:inset 0 0 10px #58a9ed,0 4px 7px #0008}
 
-.play-stage { position:absolute; inset:140px 0 0; overflow:hidden; }
-.sub-hud { position:relative; z-index:9; display:flex; justify-content:center; gap:10px; padding:6px 10px 4px; background:#061b37; border-bottom:2px solid #143f70; }
+.play-stage { position:relative; flex:1; min-height:0; overflow:hidden; }
+.sub-hud { position:relative; z-index:9; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:6px 10px 4px; background:#061b37; border-bottom:2px solid #143f70; pointer-events:none; flex-shrink:0; }
+.sub-hud .sub-stat { pointer-events:none; }
+.coach-hint { pointer-events:none; }
+.coach-hint { flex:1 1 100%; height:13px; margin:0; text-align:center; font-size:11px; color:#fde68a; letter-spacing:0.02em; opacity:1; transition:opacity .15s ease; }
+.coach-hint.dismissed { opacity:0; }
 .sub-stat { min-width:72px; padding:4px 10px; border-radius:10px; text-align:center; background:#0c274a; border:1px solid #315d91; color:#fff; }
 .sub-stat small { display:block; font-size:9px; color:#87a6ca; letter-spacing:0.05em; }
 .sub-stat strong { font-size:15px; color:#ffd238; }
@@ -21,9 +25,20 @@ button { font: inherit; }
 .result-grid small { display:block; font-size:9px; color:#87a6ca; }
 .result-grid strong { font-size:16px; color:#fff; }
 .final-score.met strong { color:#4ade80; }
-.game-host { width:100%; height:100%; background:#071426; }
-.game-host canvas { display:block; width:100%!important; height:100%!important; object-fit:cover; }
-.mistake-pips { position:absolute; right:11px; top:91px; z-index:12; display:flex; gap:4px; padding:4px 7px; border-radius:12px; background:#07172ecf;border:1px solid #31577e; }.mistake-pips span{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#214168;color:#87a4c6;font-size:11px}.mistake-pips .used{background:#d83442;color:white;box-shadow:0 0 6px #ff3d4d}
+.game-host {
+  width: 100%;
+  height: 100%;
+  background: #071426;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.game-host canvas {
+  display: block;
+  touch-action: none;
+}
+.mistake-pips { position:absolute; right:11px; top:91px; z-index:12; display:flex; gap:4px; padding:4px 7px; border-radius:12px; background:#07172ecf;border:1px solid #31577e; pointer-events:none; }.mistake-pips span{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#214168;color:#87a4c6;font-size:11px}.mistake-pips .used{background:#d83442;color:white;box-shadow:0 0 6px #ff3d4d}
 
 .pause-overlay,.end-overlay { position:absolute; inset:0; z-index:40; display:grid; place-items:center; padding:16px; background:#020816c9; backdrop-filter:blur(5px); overflow-y:auto; }
 .pause-card,.end-card { width:min(100%,350px); max-height:calc(100% - 20px); overflow-y:auto; padding:20px 18px; border-radius:25px; text-align:center; color:white; background:linear-gradient(#153e70,#071b39); border:3px solid #4c76a5; box-shadow:inset 0 0 0 2px #07162f,0 14px 35px #000b; }
@@ -47,5 +62,18 @@ button { font: inherit; }
 .ad-btn.triple{border-color:#d96bff;background:linear-gradient(#d96bff,#8b2fd4);color:white;box-shadow:inset 0 -4px #5a189a}
 .ad-btn.continue{border-color:#6ec8ff;background:linear-gradient(#6ec8ff,#2a7fd4);color:white;box-shadow:inset 0 -4px #1a5fa8}
 .result-grid.compact{margin:8px 0}
+.unlock-banner{margin:10px 0;padding:10px;border-radius:12px;background:linear-gradient(135deg,#1a4a2e,#0d2818);border:2px solid #4ade80;text-align:center}
+.unlock-banner small{display:block;font-size:9px;color:#86efac;letter-spacing:0.05em}.unlock-banner strong{font-size:14px;color:#fff}
+.promotion-banner{display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px;border-radius:14px;background:linear-gradient(135deg,#4a2a00,#2a1500);border:2px solid #ffc228;text-align:left}
+.promotion-banner .promo-icon{font-size:36px}
+.promotion-banner small{display:block;font-size:9px;color:#fcd34d;letter-spacing:0.06em}
+.promotion-banner strong{display:block;font-size:16px;color:#fff;margin-top:2px}
+.promotion-banner em{font-style:normal;font-size:11px;color:#fde68a}
+.salary-line.rank-pay span{color:#c9a8ff}.salary-line.rank-pay strong{color:#e9d5ff}
+.job-offer{margin:10px 0;padding:12px;border-radius:14px;background:linear-gradient(135deg,#2a1a55,#140f33);border:2px solid #9b4dff;text-align:left}
+.job-offer h3{margin:0 0 8px;font-size:16px;color:#ffd13c;text-align:center}
+.job-offer p{margin:4px 0;font-size:12px;color:#e8d9ff}.job-offer strong{color:#fff}
+.job-offer .salary-bump{color:#4ade80;font-weight:bold;font-size:14px}
+.job-offer .mechanic-note{font-size:11px;color:#c9a8ff;font-style:italic}
 
 @media (max-width:380px){.mission-hud{grid-template-columns:1fr 1.35fr 48px;gap:4px;padding-inline:5px}.player-avatar{flex-basis:50px;width:50px;height:50px;font-size:30px}.player-card,.objective-card{height:70px}.level-copy strong{font-size:14px}.level-copy small{font-size:12px}.parcel-icon{font-size:23px}.objective-copy strong{font-size:11px}.objective-count b{font-size:20px}.pause-button{width:46px;height:56px}.game-shell{min-height:620px}}

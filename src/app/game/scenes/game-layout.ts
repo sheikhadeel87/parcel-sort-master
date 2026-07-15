@@ -8,8 +8,10 @@ export const LAYOUT = {
   beltRight: 368,
   beltWidth: 346,
   binY: 500,
-  hintY: 318,
-  statusY: 270,
+  hintY: 300,
+  statusY: 248,
   dangerYellowStart: 0.65,
   dangerRedStart: 0.85,
+  /** Center staging pad between belt and city bins */
+  cartZone: { x: 195, y: 350, width: 150, height: 72 },
 } as const;

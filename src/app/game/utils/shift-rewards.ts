@@ -1,10 +1,12 @@
 import { GameStats } from '../game-bridge';
+import { getSalaryRateForLevel } from '../../shared/data/career-ranks';
 
 export interface ShiftRewards {
   stars: number;
   baseSalary: number;
   speedBonus: number;
   comboBonus: number;
+  routeBonus: number;
   xpEarned: number;
   totalSalary: number;
 }
@@ -36,10 +38,12 @@ export function calculateShiftRewards(
   stats: GameStats,
   stars: number
 ): ShiftRewards {
-  const baseSalary = 180 + levelId * 20 + stars * 25;
+  const salaryRate = getSalaryRateForLevel(levelId);
+  const baseSalary = Math.round(salaryRate * (12 + levelId * 0.6) + stars * salaryRate * 2);
   const speedBonus =
     stats.timeLeftSec === null ? 0 : stats.timeLeftSec >= 15 ? 40 : stats.timeLeftSec >= 5 ? 20 : 0;
   const comboBonus = stats.bestCombo >= 6 ? 60 : stats.bestCombo >= 4 ? 40 : stats.bestCombo >= 2 ? 20 : 0;
+  const routeBonus = Math.min(120, stats.routeBonusEarned);
   const xpEarned = Math.max(20, Math.floor(stats.score / 2) + stars * 15);
 
   return {
@@ -47,8 +51,9 @@ export function calculateShiftRewards(
     baseSalary,
     speedBonus,
     comboBonus,
+    routeBonus,
     xpEarned,
-    totalSalary: baseSalary + speedBonus + comboBonus,
+    totalSalary: baseSalary + speedBonus + comboBonus + routeBonus,
   };
 }
 

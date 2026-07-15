@@ -1,0 +1,568 @@
+@import '../shared/styles/hub-page.scss';
+
+.wardrobe-content {
+  --background: radial-gradient(circle at 18% 0%, #1f3355 0%, #07111f 38%, #030815 100%);
+}
+
+.wardrobe-shell {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 14px) 14px 96px;
+  color: white;
+}
+
+.wardrobe-topbar,
+.wardrobe-layout,
+.looks-heading,
+.wallet-strip,
+.tabs,
+.purchase-card,
+.accessory-row {
+  display: flex;
+  align-items: center;
+}
+
+.wardrobe-topbar {
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.wardrobe-topbar h1 {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 28px);
+  letter-spacing: 0.02em;
+}
+
+.wardrobe-topbar p {
+  margin: 2px 0 0;
+  color: #9eb6d8;
+  font-size: 12px;
+}
+
+.back-btn {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 14px;
+  background: #0b1528cc;
+  color: white;
+  font-size: 28px;
+}
+
+.wallet-strip {
+  margin-left: auto;
+  gap: 8px;
+}
+
+.wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #263c62;
+  border-radius: 12px;
+  background: #071225d9;
+  font-weight: 900;
+}
+
+.wallet.gem { color: #a78bfa; }
+.wallet.coin { color: #facc15; }
+
+.wardrobe-layout {
+  align-items: stretch;
+  gap: 12px;
+}
+
+.slot-rail {
+  flex: 0 0 104px;
+  align-self: center;
+  padding: 10px;
+  border: 1px solid #314967;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #17294a, #0b1729);
+  box-shadow: 0 18px 28px #0007;
+}
+
+.rail-btn {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 72px;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: #c7d2fe;
+  font-weight: 900;
+  font-size: 10px;
+}
+
+.rail-btn span {
+  font-size: 25px;
+}
+
+.rail-btn.active {
+  background: linear-gradient(180deg, #7c3aed, #4c1d95);
+  color: white;
+  box-shadow: 0 12px 22px #6d28d955;
+}
+
+.avatar-preview {
+  position: relative;
+  flex: 1 1 42%;
+  min-height: 620px;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.airport-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.62;
+  background:
+    linear-gradient(90deg, transparent 0 12%, #ffffff14 12% 13%, transparent 13% 36%, #ffffff12 36% 37%, transparent 37% 64%, #ffffff10 64% 65%, transparent 65%),
+    linear-gradient(180deg, #d9f2ff38, transparent 46%),
+    radial-gradient(circle at 40% 82%, #ffffff55 0 2%, transparent 20%),
+    linear-gradient(135deg, #27466f, #0b1323 55%, #101827);
+  filter: blur(0.2px);
+}
+
+.avatar-card {
+  --accent: #c9f35b;
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: min(320px, 80%);
+  min-height: 500px;
+  padding-bottom: 42px;
+}
+
+.avatar-shadow {
+  position: absolute;
+  bottom: 26px;
+  width: 220px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #0008 0%, transparent 70%);
+}
+
+.avatar-figure {
+  position: relative;
+  width: 180px;
+  height: 430px;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  filter: drop-shadow(0 22px 18px #0009);
+}
+
+.avatar-head {
+  position: relative;
+  z-index: 3;
+  margin-bottom: -8px;
+  font-size: 90px;
+}
+
+.torso {
+  position: relative;
+  width: 132px;
+  height: 150px;
+  border-radius: 30px 30px 18px 18px;
+  background: var(--accent);
+  border: 4px solid #ffffffaa;
+  box-shadow: inset 0 0 0 4px #0002;
+  overflow: hidden;
+}
+
+.shirt,
+.vest,
+.tie,
+.torso b {
+  position: absolute;
+  display: block;
+}
+
+.shirt {
+  inset: 0;
+}
+
+.vest {
+  inset: 0;
+  clip-path: polygon(0 0, 32% 0, 45% 100%, 0 100%, 0 0, 68% 0, 100% 0, 100% 100%, 55% 100%);
+  opacity: 0.96;
+}
+
+.tie {
+  left: 50%;
+  top: 10px;
+  width: 18px;
+  height: 100px;
+  transform: translateX(-50%);
+  clip-path: polygon(50% 0, 100% 18%, 65% 100%, 35% 100%, 0 18%);
+}
+
+.torso b {
+  right: 13px;
+  top: 42px;
+  min-width: 30px;
+  padding: 4px 5px;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #111827;
+  font-size: 10px;
+  text-align: center;
+}
+
+.legs,
+.shoe-row {
+  display: flex;
+  gap: 18px;
+}
+
+.legs i {
+  width: 40px;
+  height: 128px;
+  border-radius: 0 0 18px 18px;
+}
+
+.shoe-row i {
+  width: 52px;
+  height: 22px;
+  border-radius: 16px 16px 8px 8px;
+}
+
+.preview-copy {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: #071225cc;
+  border: 1px solid #263c62;
+}
+
+.eyebrow {
+  display: block;
+  color: #a78bfa;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.preview-copy h2 {
+  margin: 4px 0;
+  font-size: 24px;
+}
+
+.preview-copy p,
+.preview-copy small,
+.purchase-card small {
+  color: #a8b7d4;
+}
+
+.customizer-panel {
+  flex: 1 1 48%;
+  padding: 16px;
+}
+
+.tabs {
+  gap: 8px;
+  border-bottom: 1px solid #263c62;
+  margin-bottom: 14px;
+}
+
+.tabs button {
+  flex: 1;
+  min-height: 42px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #9ca3af;
+  font-weight: 1000;
+}
+
+.tabs button.active {
+  color: #a78bfa;
+  border-color: #8b5cf6;
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.avatar-option,
+.look-card,
+.accessory-chip {
+  border: 1px solid #314967;
+  background: linear-gradient(180deg, #13233a, #0b1628);
+  color: white;
+}
+
+.avatar-option {
+  min-height: 132px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+}
+
+.avatar-option.selected,
+.look-card.active {
+  border-color: #8b5cf6;
+  box-shadow: inset 0 0 0 1px #8b5cf6, 0 0 24px #7c3aed33;
+}
+
+.avatar-option.locked,
+.look-card.locked,
+.accessory-chip.locked {
+  opacity: 0.56;
+  filter: grayscale(0.45);
+}
+
+.mini-worker {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 58px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 20%, #fff8, transparent 34%), var(--accent);
+  font-size: 34px;
+}
+
+.avatar-option strong,
+.look-card strong {
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.avatar-option small,
+.look-card small,
+.accessory-chip small {
+  color: #a8b7d4;
+  font-size: 9px;
+}
+
+.parts-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #263c62;
+}
+
+.parts-section h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.swatches,
+.mini-parts {
+  display: flex;
+  gap: 12px;
+}
+
+.swatches span {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid #8b5cf6;
+}
+
+.mini-parts span {
+  width: 46px;
+  height: 58px;
+  border-radius: 8px;
+  border: 1px solid #314967;
+  clip-path: polygon(50% 0, 100% 18%, 65% 100%, 35% 100%, 0 18%);
+}
+
+.accessory-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.accessory-chip {
+  display: grid;
+  place-items: center;
+  min-width: 68px;
+  min-height: 66px;
+  border-radius: 12px;
+}
+
+.accessory-chip span {
+  font-size: 25px;
+}
+
+.accessory-chip.owned {
+  border-color: #22c55e;
+}
+
+.purchase-card {
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #314967;
+  border-radius: 16px;
+  background: #081326;
+}
+
+.purchase-card div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.purchase-card strong {
+  font-size: 16px;
+}
+
+.action-btn,
+.gem-buy {
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 1000;
+}
+
+.action-btn.gold {
+  color: #1f1600;
+  background: linear-gradient(#ffe36b, #f59e0b);
+  box-shadow: inset 0 -4px 0 #b96d09;
+}
+
+.gem-buy {
+  color: white;
+  background: linear-gradient(#8b5cf6, #5b21b6);
+}
+
+.action-btn:disabled,
+.gem-buy:disabled {
+  opacity: 0.45;
+}
+
+.wardrobe-message {
+  margin: 10px 0 0;
+  color: #facc15;
+  font-weight: 900;
+  text-align: center;
+}
+
+.looks-panel {
+  margin-top: 12px;
+}
+
+.looks-heading {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.looks-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.looks-heading button {
+  border: 1px solid #405b82;
+  border-radius: 999px;
+  background: #0c1b31;
+  color: #c7d2fe;
+  padding: 8px 12px;
+  font-weight: 900;
+  font-size: 10px;
+}
+
+.looks-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.look-card {
+  min-height: 118px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+}
+
+.look-card span {
+  font-size: 42px;
+}
+
+@media (max-width: 820px) {
+  .wardrobe-layout {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .customizer-panel {
+    grid-column: 1 / -1;
+  }
+
+  .slot-rail {
+    flex-basis: 72px;
+    padding: 7px;
+  }
+
+  .rail-btn {
+    min-height: 58px;
+  }
+
+  .rail-btn strong {
+    font-size: 8px;
+  }
+
+  .avatar-preview {
+    min-height: 520px;
+  }
+
+  .avatar-card {
+    min-height: 390px;
+    transform: scale(0.84);
+    transform-origin: bottom center;
+  }
+
+  .looks-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .wardrobe-shell {
+    padding-inline: 8px;
+  }
+
+  .wardrobe-topbar {
+    align-items: flex-start;
+  }
+
+  .wallet-strip {
+    display: grid;
+    gap: 5px;
+  }
+
+  .wallet {
+    min-height: 30px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+
+  .avatar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .purchase-card {
+    display: grid;
+  }
+
+  .looks-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

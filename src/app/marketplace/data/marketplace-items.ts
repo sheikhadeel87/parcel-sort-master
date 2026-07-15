@@ -10,6 +10,12 @@ export const MARKETPLACE_TABS: MarketplaceTab[] = [
 ];
 
 export const MARKETPLACE_ITEMS: MarketplaceItem[] = [
+  { id: 'default-uniform', category: 'clothing', name: 'Ground Staff Uniform', icon: '🦺', unlockLevel: 1, coinPrice: 0, cashPrice: 0 },
+  { id: 'baggage-handler', category: 'clothing', name: 'Baggage Handler', icon: '🧳', unlockLevel: 2, coinPrice: 20, cashPrice: 1.99 },
+  { id: 'ramp-agent', category: 'clothing', name: 'Ramp Agent', icon: '🛫', unlockLevel: 4, coinPrice: 45, cashPrice: 2.99 },
+  { id: 'customer-service', category: 'clothing', name: 'Customer Service', icon: '👩‍💼', unlockLevel: 7, coinPrice: 75, cashPrice: 3.99 },
+  { id: 'security-staff', category: 'clothing', name: 'Security Staff', icon: '👮', unlockLevel: 11, coinPrice: 110, cashPrice: 4.99 },
+  { id: 'airline-staff', category: 'clothing', name: 'Airline Staff', icon: '🧑‍✈️', unlockLevel: 16, coinPrice: 160, cashPrice: 5.99 },
   { id: 'cap', category: 'accessories', name: 'Worker Cap', icon: '🧢', unlockLevel: 3, coinPrice: 8, cashPrice: 0.99 },
   { id: 'gloves', category: 'accessories', name: 'Gloves', icon: '🧤', unlockLevel: 5, coinPrice: 12, cashPrice: 1.49 },
   { id: 'boots', category: 'accessories', name: 'Work Boots', icon: '👢', unlockLevel: 12, coinPrice: 25, cashPrice: 2.99 },

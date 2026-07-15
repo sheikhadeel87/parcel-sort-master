@@ -2,11 +2,39 @@ import Phaser from 'phaser';
 import { DestinationConfig } from '../models/level-config';
 import { GAME_HEIGHT, GAME_WIDTH, LAYOUT } from './game-layout';
 
+export const PARCEL_HIT = { width: 88, height: 76 };
+
+export interface ParcelDragHandlers {
+  onDragStart: (parcel: Phaser.GameObjects.Container) => void;
+  onDragEnd: (parcel: Phaser.GameObjects.Container) => void;
+}
+
 const BIN_COLORS: Record<string, { dark: number; body: number; light: number }> = {
-  lahore: { dark: 0x166b32, body: 0x239542, light: 0x62d266 },
-  karachi: { dark: 0x074d96, body: 0x0874c9, light: 0x55a9f2 },
-  islamabad: { dark: 0x642190, body: 0x9234bd, light: 0xd065ef },
+  lahore: { dark: 0x1e3a8a, body: 0x2563eb, light: 0x60a5fa },
+  karachi: { dark: 0x991b1b, body: 0xdc2626, light: 0xf87171 },
+  islamabad: { dark: 0x166534, body: 0x16a34a, light: 0x4ade80 },
+  multan: { dark: 0x92400e, body: 0xf59e0b, light: 0xfbbf24 },
 };
+
+interface BriefcasePalette {
+  body: number;
+  panel: number;
+  trim: number;
+  label: number;
+}
+
+function briefcasePalette(destination: DestinationConfig): BriefcasePalette {
+  const bin = BIN_COLORS[destination.id];
+  if (bin) {
+    return { body: bin.body, panel: bin.dark, trim: 0xb8c4d0, label: 0xf8fafc };
+  }
+  return {
+    body: destination.color,
+    panel: destination.color,
+    trim: 0xb8c4d0,
+    label: 0xf8fafc,
+  };
+}
 
 export function createWarehouseBackground(scene: Phaser.Scene): Phaser.GameObjects.Image {
   const key = 'cargo-warehouse-bg';
@@ -58,35 +86,146 @@ export function drawConveyorBelt(
   return { container, stripes };
 }
 
+/** Colored rolling briefcase / luggage with airport label. */
 export function createParcelBox(
   scene: Phaser.Scene,
   destination: DestinationConfig
 ): Phaser.GameObjects.Container {
+  const palette = briefcasePalette(destination);
   const container = scene.add.container(0, 0);
-  const shadow = scene.add.ellipse(0, 30, 62, 15, 0x000000, 0.42);
-  const box = scene.add.rectangle(0, 0, 60, 57, 0xc98742);
-  box.setStrokeStyle(2, 0x75421d);
-  const top = scene.add.polygon(0, -30, [-30, 0, -20, -9, 26, -9, 30, 0], 0xe2a663);
-  top.setStrokeStyle(1, 0x8a5528);
-  const tape = scene.add.rectangle(0, -2, 9, 54, 0xe7b878, 0.95);
-  const label = scene.add.rectangle(0, 3, 45, 28, 0xf5f1e8);
-  label.setStrokeStyle(1, 0x9a8e7d);
+
+  const shadow = scene.add.ellipse(0, 30, 66, 14, 0x000000, 0.42);
+
+  const shell = scene.add.rectangle(0, 6, 60, 44, palette.body);
+  shell.setStrokeStyle(2, palette.panel);
+
+  const leftBevel = scene.add.rectangle(-25, 6, 9, 40, palette.panel, 0.55);
+  const rightBevel = scene.add.rectangle(25, 6, 9, 40, palette.panel, 0.55);
+  const topLip = scene.add.rectangle(0, -14, 58, 7, palette.panel);
+  topLip.setStrokeStyle(1, palette.trim);
+
+  const handlePostL = scene.add.rectangle(-11, -22, 4, 11, 0x374151);
+  const handlePostR = scene.add.rectangle(11, -22, 4, 11, 0x374151);
+  const handleBar = scene.add.rectangle(0, -27, 30, 6, 0x4b5563);
+  handleBar.setStrokeStyle(1, 0x9ca3af);
+
+  const cornerTL = scene.add.rectangle(-24, -11, 9, 9, palette.trim, 0.85);
+  const cornerTR = scene.add.rectangle(24, -11, 9, 9, palette.trim, 0.85);
+  const cornerBL = scene.add.rectangle(-24, 22, 9, 9, palette.trim, 0.7);
+  const cornerBR = scene.add.rectangle(24, 22, 9, 9, palette.trim, 0.7);
+
+  const latchL = scene.add.rectangle(-11, 2, 11, 7, palette.trim);
+  const latchR = scene.add.rectangle(11, 2, 11, 7, palette.trim);
+  const latchBar = scene.add.rectangle(0, 2, 8, 7, 0xe2e8f0);
+
+  const stripe = scene.add.rectangle(0, -3, 54, 3, palette.trim, 0.35);
+
+  const label = scene.add.rectangle(0, 10, 44, 24, palette.label);
+  label.setStrokeStyle(1, palette.panel);
+
   const code = scene.add
-    .text(0, -6, destination.code, {
-      fontFamily: 'Arial Black, Arial, sans-serif', fontSize: '18px', color: '#151515',
+    .text(0, 3, destination.code, {
+      fontFamily: 'Arial Black, Arial, sans-serif',
+      fontSize: '17px',
+      color: '#0f172a',
     })
     .setOrigin(0.5);
+
   const city = scene.add
-    .text(0, 10, destination.label, {
-      fontFamily: 'Arial, sans-serif', fontSize: '7px', color: '#151515',
+    .text(0, 17, destination.label, {
+      fontFamily: 'Arial, sans-serif',
+      fontSize: '7px',
+      color: '#334155',
     })
     .setOrigin(0.5);
-  const marks = scene.add
-    .text(-22, 22, '↑↑', { fontFamily: 'Arial Black', fontSize: '9px', color: '#25170e' })
+
+  const wheelL = scene.add.circle(-17, 24, 5, 0x1f2937).setStrokeStyle(1, 0x9ca3af);
+  const wheelR = scene.add.circle(17, 24, 5, 0x1f2937).setStrokeStyle(1, 0x9ca3af);
+  const wheelHubL = scene.add.circle(-17, 24, 2, 0x6b7280);
+  const wheelHubR = scene.add.circle(17, 24, 2, 0x6b7280);
+
+  const tag = scene.add
+    .text(22, -8, '✈', { fontFamily: 'Arial', fontSize: '9px', color: '#fef3c7' })
     .setOrigin(0.5);
-  container.add([shadow, box, top, tape, label, code, city, marks]);
-  container.setSize(66, 64);
+
+  container.add([
+    shadow,
+    shell,
+    leftBevel,
+    rightBevel,
+    topLip,
+    handlePostL,
+    handlePostR,
+    handleBar,
+    cornerTL,
+    cornerTR,
+    cornerBL,
+    cornerBR,
+    latchL,
+    latchR,
+    latchBar,
+    stripe,
+    label,
+    code,
+    city,
+    wheelL,
+    wheelR,
+    wheelHubL,
+    wheelHubR,
+    tag,
+  ]);
+
+  container.setSize(PARCEL_HIT.width, PARCEL_HIT.height);
   return container;
+}
+
+export function setupParcelPointerInput(
+  scene: Phaser.Scene,
+  parcel: Phaser.GameObjects.Container,
+  handlers: ParcelDragHandlers
+): void {
+  parcel.removeAllListeners();
+
+  // Let Phaser build the hit area from the container size. The previous
+  // custom rectangle was offset from the visible briefcase, so touches beside
+  // the parcel could start a drag while touches on the parcel itself failed.
+  parcel.setInteractive({ useHandCursor: true });
+
+  if (parcel.input) {
+    parcel.input.cursor = 'grab';
+  }
+
+  scene.input.setDraggable(parcel);
+
+  parcel.on('pointerdown', (_pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+    event.stopPropagation();
+  });
+
+  parcel.on('dragstart', (_pointer: Phaser.Input.Pointer, _dragX: number, _dragY: number) => {
+    if (parcel.input) {
+      parcel.input.cursor = 'grabbing';
+    }
+    parcel.setDepth(200).setScale(1.12);
+    handlers.onDragStart(parcel);
+  });
+
+  parcel.on(
+    'drag',
+    (_pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
+      parcel.setPosition(
+        Phaser.Math.Clamp(dragX, 34, GAME_WIDTH - 34),
+        Phaser.Math.Clamp(dragY, 88, LAYOUT.binY + 95)
+      );
+    }
+  );
+
+  parcel.on('dragend', () => {
+    if (parcel.input) {
+      parcel.input.cursor = 'grab';
+    }
+    parcel.setScale(1).setAngle(0);
+    handlers.onDragEnd(parcel);
+  });
 }
 
 export function createDestinationCrate(
@@ -107,7 +246,7 @@ export function createDestinationCrate(
   const opening = scene.add.ellipse(0, -39, binWidth - 10, 18, colors.dark);
   const shine = scene.add.rectangle(-binWidth / 2 + 8, 8, 6, 83, 0xffffff, 0.15);
   const landmark = scene.add
-    .text(0, 14, destination.id === 'lahore' ? '♜' : destination.id === 'karachi' ? '◒' : '♜♜', {
+    .text(0, 14, destination.id === 'lahore' ? '♜' : destination.id === 'karachi' ? '◒' : '⬡', {
       fontFamily: 'Arial Black', fontSize: '25px', color: '#ffffff',
     })
     .setOrigin(0.5);
@@ -115,7 +254,9 @@ export function createDestinationCrate(
     .text(0, 38, `${destination.code} · ${destination.label.toUpperCase()}`, {
       fontFamily: 'Arial Black, Arial, sans-serif',
       fontSize: destination.label.length > 8 ? '9px' : '11px',
-      color: '#ffffff', stroke: colors.dark === 0x074d96 ? '#06386c' : '#3b174b', strokeThickness: 2,
+      color: '#ffffff',
+      stroke: colors.dark === 0x1e3a8a ? '#1e3a8a' : '#3b174b',
+      strokeThickness: 2,
     })
     .setOrigin(0.5);
   container.add([shadow, plinth, body, bodyShade, rim, opening, shine, landmark, label]);

@@ -40,9 +40,64 @@ button { font: inherit; }
 .side-icon { font-size:37px; }.daily-card span:nth-child(2){display:grid;gap:4px}.daily-card strong{font-size:13px}.daily-card small{font-size:14px}.daily-card i{width:74px;height:7px;border-radius:7px;background:#361169}.daily-card b{display:block;width:40%;height:100%;border-radius:inherit;background:#ffcd1d}.daily-card em{width:26px;height:26px;right:-10px;top:-12px}
 .starter-card { right:8px; width:128px; min-height:91px; border-radius:18px; background:linear-gradient(#ffc52e,#f28a00); color:#301b05; display:grid; place-items:center; padding:6px; }.starter-card .gem-pile{font-size:23px;color:#bd24e9;text-shadow:0 2px #76159c}.starter-card small{background:#9d4d00;color:white;border-radius:12px;padding:4px 9px}
 
-.game-logo { position:relative; z-index:3; width:min(470px,78%); margin:10px auto 0; text-align:center; transform:rotate(-1deg); filter:drop-shadow(0 7px 1px #061126) drop-shadow(0 0 4px #7ec7ff); }
-.game-logo span { display:block; margin:-10px 0; color:#ffb60d; -webkit-text-stroke:3px #342000; font-weight:1000; font-size:clamp(52px,10vw,82px); line-height:.9; letter-spacing:-4px; text-shadow:inset 0 -5px #e26c00,0 5px #e06b00; }
-.game-logo span:nth-child(2){color:#f7f3e9;-webkit-text-stroke-color:#282521}.game-logo small{display:inline-block;margin-top:15px;padding:7px 22px;border-radius:8px 8px 18px 18px;background:linear-gradient(#315db1,#153472);border:3px solid #061b45;color:white;font-size:clamp(16px,3.4vw,25px);letter-spacing:.4px}
+.game-logo {
+  position: absolute;
+  z-index: 3;
+  top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+  left: 50%;
+  width: min(360px, 84%);
+  margin: 0;
+  text-align: center;
+  transform: translateX(-50%) rotate(-1deg);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 0 #061126) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+}
+
+.logo-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: 18px;
+}
+
+.game-logo span {
+  display: block;
+  margin: -3px 0;
+  color: #ffc21a;
+  -webkit-text-stroke: 2.4px #2a1600;
+  paint-order: stroke fill;
+  font-weight: 1000;
+  font-size: clamp(32px, 7.6vw, 44px);
+  line-height: 0.88;
+  letter-spacing: -0.6px;
+  text-shadow: 0 3px 0 #c45f00;
+}
+
+.game-logo span:nth-child(2) {
+  color: #fff6e8;
+  -webkit-text-stroke-color: #1f160c;
+  text-shadow: 0 3px 0 #6b5a3a;
+}
+
+.game-logo small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: min(280px, 92%);
+  margin-top: 8px;
+  padding: 6px 22px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3d74d4, #153472);
+  border: 2px solid #f0c86a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #061433;
+  color: #fff;
+  font-size: clamp(13px, 3.1vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 #0a1f4a;
+}
 .hero-bottom { position:absolute; z-index:4; inset:auto 0 18px; display:flex; justify-content:center; }
 .start-shift { width:min(400px,58%); min-height:91px; border-radius:20px; border:4px solid #ffe166; background:linear-gradient(#ffd826,#f49b00); box-shadow:inset 0 -8px 0 #d66a00,0 5px 0 #273f68,0 8px 14px #0008; color:#241300; display:grid; place-items:center; padding:10px; }
 .start-shift strong { font-size:clamp(28px,5.4vw,44px); line-height:1; text-shadow:0 2px white; }.start-shift span{font-size:21px;color:#16233c}.start-shift i{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;margin-left:6px;background:#fff;color:#111;font-style:normal}
@@ -50,7 +105,9 @@ button { font: inherit; }
 .menu-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:8px 18px 14px; }
 .menu-card { position:relative; height:108px; border-radius:16px; color:white; border:3px solid rgba(255,255,255,.24); box-shadow:inset 0 -7px 0 #0003,0 5px 8px #0009; display:flex; align-items:center; justify-content:center; gap:7px; text-align:left; }.menu-card span{font-size:45px;filter:drop-shadow(0 3px 2px #0006)}.menu-card strong{font-size:clamp(12px,2.4vw,20px);text-shadow:0 2px #0007}.menu-card em{width:26px;height:26px;right:-7px;top:-8px}.purple{background:linear-gradient(135deg,#ad4bd8,#6321ac)}.blue{background:linear-gradient(135deg,#2587df,#0846a6)}.green{background:linear-gradient(135deg,#55bc63,#148242)}.cyan{background:linear-gradient(135deg,#1aa8e2,#1262ae)}.orange{background:linear-gradient(135deg,#f3a223,#c76800)}.violet{background:linear-gradient(135deg,#b34bdc,#7423b2)}
 
-.journey-card { margin:4px 14px 16px; padding:9px 12px 14px; border-radius:22px; border:5px solid #60718e; background:linear-gradient(#fafafa,#d8dde5); box-shadow:inset 0 0 0 2px white,0 7px 12px #0009; color:#17243d; }.journey-card h2{font-size:14px;margin:0 0 9px}.journey-content{display:grid;grid-template-columns:1.2fr .8fr 2fr;align-items:center}.rank-panel{display:flex;align-items:center;gap:7px;border-right:1px solid #b5bbc5}.rank-avatar{display:grid;place-items:center;width:61px;height:61px;border-radius:50%;background:#9fe3ff;font-size:37px}.rank-panel div,.rank-progress{display:grid;gap:4px}.journey-card small{font-size:8px}.rank-panel strong,.rank-progress strong{font-size:11px;color:#1870a4}.stars{color:#ffb20a;font-size:22px}.rank-progress{text-align:center;border-right:1px solid #b5bbc5}.rank-progress strong{color:#7b269a}.rank-badge{font-size:29px;color:#8c32c7}.rank-progress b{font-size:8px}.vehicle-path{display:flex;align-items:center;justify-content:space-around;padding-left:8px}.vehicle-path div{display:grid;place-items:center;gap:3px}.vehicle-path div>span{font-size:36px}.vehicle-path small{text-align:center;font-weight:bold}.vehicle-path i{font-style:normal;color:#16a752}.vehicle-path .dots{color:#1787da;letter-spacing:2px}.vehicle-path .locked{filter:grayscale(1);opacity:.7}.vehicle-path b{color:#778091}
+.journey-card { margin:4px 14px 16px; padding:9px 12px 14px; border-radius:22px; border:5px solid #60718e; background:linear-gradient(#fafafa,#d8dde5); box-shadow:inset 0 0 0 2px white,0 7px 12px #0009; color:#17243d; }.journey-card h2{font-size:14px;margin:0 0 9px}.journey-content{display:grid;grid-template-columns:1.2fr .8fr 2fr;align-items:center}.rank-panel{display:flex;align-items:center;gap:7px;border-right:1px solid #b5bbc5}.rank-avatar{display:grid;place-items:center;width:61px;height:61px;border-radius:50%;background:#9fe3ff;font-size:37px}.rank-panel div,.rank-progress{display:grid;gap:4px}.journey-card small{font-size:8px}.rank-panel strong,.rank-progress strong{font-size:11px;color:#1870a4}.stars{color:#ffb20a;font-size:22px}.rank-progress{text-align:center;border-right:1px solid #b5bbc5}.rank-progress strong{color:#7b269a}.rank-badge{font-size:29px;color:#8c32c7}.rank-progress b{font-size:8px}
+.rank-track{display:block;height:6px;margin:4px 0;border-radius:6px;background:#c5cad3;overflow:hidden}
+.rank-track i{display:block;height:100%;min-width:4%;border-radius:inherit;background:linear-gradient(90deg,#8c32c7,#d96bff)}.vehicle-path{display:flex;align-items:center;justify-content:space-around;padding-left:8px}.vehicle-path div{display:grid;place-items:center;gap:3px}.vehicle-path div>span{font-size:36px}.vehicle-path small{text-align:center;font-weight:bold}.vehicle-path i{font-style:normal;color:#16a752}.vehicle-path .dots{color:#1787da;letter-spacing:2px}.vehicle-path .locked{filter:grayscale(1);opacity:.7}.vehicle-path b{color:#778091}
 
 .bottom-nav { position:fixed; z-index:20; bottom:0; left:50%; transform:translateX(-50%); width:min(100%,760px); height:calc(78px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); display:grid; grid-template-columns:repeat(5,1fr); background:linear-gradient(#173358,#07152c); border:2px solid #304c74; border-radius:22px 22px 0 0; box-shadow:0 -4px 15px #0009; }.bottom-nav button{position:relative;border:0;border-right:1px solid #2c4261;background:transparent;color:#e7edf7;display:grid;place-items:center;padding:5px}.bottom-nav span{font-size:31px}.bottom-nav strong{font-size:11px}.bottom-nav .active{background:linear-gradient(#29476e,#10213d);color:#ffbd19;border-radius:19px 19px 0 0;box-shadow:inset 0 3px #ffc228}.bottom-nav em{width:23px;height:23px;right:20%;top:2px;font-size:11px}
 
@@ -60,11 +117,18 @@ button { font: inherit; }
   .profile-chip { min-width:0; flex-basis:46%; padding-right:7px; }.avatar{width:42px;height:42px;font-size:25px}.level-star{width:31px;height:31px}.xp-block strong{font-size:9px}
   .wallets { gap:3px; }.wallet{min-width:0;padding:2px;font-size:11px}.wallet-icon{width:27px;height:27px}.plus{width:20px;height:23px;font-size:18px}.gem-wallet .wallet-icon{font-size:22px}
   .quick-actions button{width:31px;font-size:20px}.quick-actions{height:43px}.profile-chip{height:50px}
-  .daily-card{width:142px;min-height:69px}.side-icon{font-size:28px}.starter-card{width:108px}.game-logo{margin-top:54px}
+  .daily-card{width:142px;min-height:69px}.side-icon{font-size:28px}.starter-card{width:108px}
+  .game-logo{top:calc(max(10px, env(safe-area-inset-top)) + 46px);width:min(330px,86%)}
+  .game-logo span{font-size:clamp(28px,7vw,38px);letter-spacing:-0.4px}
+  .game-logo small{min-width:min(250px,94%);font-size:13px;padding:5px 18px}
   .menu-grid{gap:8px;padding-inline:9px}.menu-card{height:91px;gap:3px}.menu-card span{font-size:34px}
   .journey-card{margin-inline:7px;padding-inline:7px}.journey-content{grid-template-columns:1fr .8fr 1.75fr}.rank-avatar{width:48px;height:48px;font-size:28px}.stars{font-size:17px}.vehicle-path div>span{font-size:27px}.vehicle-path b{font-size:12px}
 }
 
 @media (max-width: 410px) {
-  .hero-stage{min-height:500px;background-position:center 58%}.game-logo{width:72%;margin-top:50px}.game-logo span{font-size:43px}.game-logo small{font-size:13px;padding:5px 14px}.side-card{top:72px}.daily-card{transform:scale(.78);transform-origin:left top}.starter-card{transform:scale(.78);transform-origin:right top}.start-shift{width:68%;min-height:68px;padding:6px}.start-shift strong{font-size:25px}.start-shift span{font-size:16px}.menu-grid{gap:6px;padding-top:5px;padding-bottom:8px}.menu-card{height:68px}.menu-card span{font-size:25px}.menu-card strong{font-size:9px}.journey-card{overflow:hidden;margin-top:0;padding-top:6px;padding-bottom:8px}.journey-card h2{margin-bottom:4px}.rank-panel{display:grid}.rank-avatar{display:none}.vehicle-path div>span{font-size:22px}.vehicle-path small{font-size:7px}.bottom-nav span{font-size:25px}
+  .hero-stage{min-height:500px;background-position:center 58%}
+  .game-logo{top:calc(max(8px, env(safe-area-inset-top)) + 42px);width:min(300px,88%)}
+  .game-logo span{font-size:28px;letter-spacing:-0.3px;-webkit-text-stroke-width:2px}
+  .game-logo small{min-width:min(230px,96%);font-size:12px;padding:4px 14px;margin-top:6px}
+  .side-card{top:72px}.daily-card{transform:scale(.78);transform-origin:left top}.starter-card{transform:scale(.78);transform-origin:right top}.start-shift{width:68%;min-height:68px;padding:6px}.start-shift strong{font-size:25px}.start-shift span{font-size:16px}.menu-grid{gap:6px;padding-top:5px;padding-bottom:8px}.menu-card{height:68px}.menu-card span{font-size:25px}.menu-card strong{font-size:9px}.journey-card{overflow:hidden;margin-top:0;padding-top:6px;padding-bottom:8px}.journey-card h2{margin-bottom:4px}.rank-panel{display:grid}.rank-avatar{display:none}.vehicle-path div>span{font-size:22px}.vehicle-path small{font-size:7px}.bottom-nav span{font-size:25px}
 }

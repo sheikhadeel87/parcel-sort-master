@@ -1,0 +1,26 @@
+<section class="top-hud">
+  <button class="profile-chip" type="button" aria-label="Player profile">
+    <span class="avatar">{{ rankIcon }}</span>
+    <span class="level-star">{{ playerLevel }}</span>
+    <span class="xp-block">
+      <strong>{{ workerName }}</strong>
+      <small>{{ rankTitle }} · Lv {{ playerLevel }}</small>
+      <span class="progress-track"><i [style.width.%]="xpPercent"></i></span>
+    </span>
+  </button>
+
+  <div class="wallets">
+    <button class="wallet coin-wallet" type="button" aria-label="Coins">
+      <span class="wallet-icon">●</span>
+      <strong>{{ progress.coins | number }}</strong>
+      <span class="plus">+</span>
+    </button>
+    <button class="wallet gem-wallet" type="button" aria-label="Gems">
+      <span class="wallet-icon">◆</span>
+      <strong>{{ progress.gems | number }}</strong>
+      <span class="plus">+</span>
+    </button>
+  </div>
+
+  <button class="settings-btn" type="button" aria-label="Settings">⚙</button>
+</section>

@@ -1,0 +1,17 @@
+<nav class="bottom-nav" aria-label="Primary navigation">
+  <button type="button" [class.active]="active === 'home'" (click)="go('home')">
+    <span>⌂</span><strong>HOME</strong>
+  </button>
+  <button type="button" [class.active]="active === 'routes'" (click)="go('routes')">
+    <span>🌍</span><strong>ROUTES</strong>
+  </button>
+  <button type="button" [class.active]="active === 'contracts'" (click)="go('contracts')">
+    <span>📋</span><strong>CONTRACTS</strong>
+  </button>
+  <button type="button" [class.active]="active === 'crew'" (click)="go('crew')">
+    <span>👥</span><strong>CREW</strong><em>3</em>
+  </button>
+  <button type="button" [class.active]="active === 'store'" (click)="go('store')">
+    <span>🛒</span><strong>STORE</strong>
+  </button>
+</nav>

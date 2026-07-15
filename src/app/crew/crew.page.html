@@ -1,0 +1,40 @@
+<ion-content [fullscreen]="true" class="hub-page-content">
+  <main class="hub-shell">
+    <app-player-hud></app-player-hud>
+
+    <header class="page-header">
+      <div class="title-block">
+        <h1>👥 CREW</h1>
+        <p>Business network · {{ onShiftCount() }} on shift</p>
+      </div>
+      <button class="back-btn" type="button" (click)="goBack()">←</button>
+    </header>
+
+    <section class="hub-panel crew-intro">
+      <p>Assign crew for shift bonuses. Match ranks with your business network for alliance perks.</p>
+    </section>
+
+    <section class="hub-panel">
+      <article class="hub-card" *ngFor="let member of crew" [class.on-shift]="member.status === 'on-shift'">
+        <span class="icon">{{ member.avatar }}</span>
+        <div class="body">
+          <h3>{{ member.name }}</h3>
+          <p>{{ member.role }} · Lv {{ member.level }}</p>
+          <div class="meta">
+            <span>{{ statusLabel(member) }}</span>
+            <span class="reward">{{ member.bonus }}</span>
+          </div>
+        </div>
+        <button
+          class="slot-btn"
+          type="button"
+          [disabled]="member.status !== 'available'"
+          (click)="assign(member)"
+        >
+          {{ member.status === 'available' ? 'ASSIGN' : 'BUSY' }}
+        </button>
+      </article>
+    </section>
+  </main>
+  <app-hub-nav active="crew"></app-hub-nav>
+</ion-content>

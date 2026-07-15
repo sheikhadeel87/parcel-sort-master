@@ -1,12 +1,15 @@
 import Phaser from 'phaser';
 import { GameBridge, GameStats } from '../game-bridge';
 import { DestinationConfig, LevelConfig } from '../models/level-config';
+import { calculateRouteBonus, NO_CART, VehicleStats } from '../data/vehicle-stats';
 import {
   createDestinationCrate,
   createParcelBox,
   createWarehouseBackground,
   drawConveyorBelt,
+  setupParcelPointerInput,
   showFloatingText,
+  ParcelDragHandlers,
 } from './game-art';
 import { GAME_WIDTH, LAYOUT } from './game-layout';
 import { SupervisorKhan } from './supervisor-khan';
@@ -15,9 +18,16 @@ interface ParcelData {
   destinationId: string;
   sorted: boolean;
   onBelt: boolean;
+  onCart: boolean;
   returnX: number;
   spawnTime: number;
+  dragStartedAt?: number;
   dangerTint?: Phaser.GameObjects.Rectangle;
+}
+
+interface CartParcel {
+  container: Phaser.GameObjects.Container;
+  destinationId: string;
 }
 
 interface BeltParcel {
@@ -51,13 +61,19 @@ export class SortingScene extends Phaser.Scene {
   private beltStripes: Phaser.GameObjects.Rectangle[] = [];
   private stripeOffset = 0;
   private statusText!: Phaser.GameObjects.Text;
-  private hintText!: Phaser.GameObjects.Text;
   private scoreHudText!: Phaser.GameObjects.Text;
-  private tutorialBubble?: Phaser.GameObjects.Container;
-  private tutorialDismissed = false;
   private comboText!: Phaser.GameObjects.Text;
   private supervisor!: SupervisorKhan;
   private lastActionAt = 0;
+  private vehicleStats: VehicleStats = NO_CART;
+  private cartLoad: CartParcel[] = [];
+  private cartZone?: Phaser.GameObjects.Zone;
+  private cartLabel?: Phaser.GameObjects.Text;
+  private cartDelivering = false;
+  private routeStreakDest: string | null = null;
+  private routeStreakCount = 0;
+  private routeBonusEarned = 0;
+  private cartUses = 0;
 
   constructor() {
     super({ key: 'SortingScene' });
@@ -70,8 +86,9 @@ export class SortingScene extends Phaser.Scene {
     });
   }
 
-  init(data: { level: LevelConfig }): void {
+  init(data: { level: LevelConfig; vehicleStats?: VehicleStats }): void {
     this.levelConfig = data.level;
+    this.vehicleStats = data.vehicleStats ?? NO_CART;
     this.score = 0;
     this.sortedCount = 0;
     this.mistakeCount = 0;
@@ -84,9 +101,13 @@ export class SortingScene extends Phaser.Scene {
     this.destinationZones = [];
     this.beltStripes = [];
     this.stripeOffset = 0;
-    this.tutorialBubble = undefined;
-    this.tutorialDismissed = false;
     this.lastActionAt = this.time?.now ?? 0;
+    this.cartLoad = [];
+    this.cartDelivering = false;
+    this.routeStreakDest = null;
+    this.routeStreakCount = 0;
+    this.routeBonusEarned = 0;
+    this.cartUses = 0;
     this.timeLeftSec = this.levelConfig.timeLimitSec > 0 ? this.levelConfig.timeLimitSec : null;
   }
 
@@ -96,10 +117,13 @@ export class SortingScene extends Phaser.Scene {
     this.drawSceneHud();
     this.beltStripes = drawConveyorBelt(this).stripes;
     this.createDestinationBins();
-    this.drawCoachTip();
+    this.drawCartZone();
     this.drawBoosters();
-    this.supervisor = new SupervisorKhan(this, 42, 430);
+    this.supervisor = new SupervisorKhan(this);
     this.supervisor.speak('start', true);
+
+    this.input.dragDistanceThreshold = 6;
+    this.input.topOnly = true;
 
     this.statusText = this.add
       .text(GAME_WIDTH / 2, LAYOUT.statusY, '', {
@@ -269,39 +293,74 @@ export class SortingScene extends Phaser.Scene {
       .setDepth(4);
   }
 
-  private drawCoachTip(): void {
-    const width = 240;
-    const height = 56;
-    const bubble = this.add.container(GAME_WIDTH / 2, 105).setDepth(70);
-    const graphics = this.add.graphics();
-    graphics.fillStyle(0x020817, 0.42);
-    graphics.fillRoundedRect(-width / 2 + 4, -height / 2 + 6, width, height, 14);
-    graphics.fillStyle(0x0a2448, 0.98);
-    graphics.fillRoundedRect(-width / 2, -height / 2, width, height, 14);
-    graphics.lineStyle(3, 0xf1ba3b, 1);
-    graphics.strokeRoundedRect(-width / 2, -height / 2, width, height, 14);
+  private parcelDragHandlers(): ParcelDragHandlers {
+    return {
+      onDragStart: (parcel) => this.beginParcelDrag(parcel),
+      onDragEnd: (parcel) => this.finishParcelDrag(parcel),
+    };
+  }
 
-    this.hintText = this.add
-      .text(0, -1, 'Drag parcels to the matching city box!', {
-        fontFamily: 'Arial Black, Arial, sans-serif',
-        fontSize: '12px',
-        align: 'center',
-        color: '#ffffff',
-        wordWrap: { width: width - 28 },
+  private beginParcelDrag(parcel: Phaser.GameObjects.Container): void {
+    if (this.levelEnded) return;
+
+    const data = parcel.getData('parcel') as ParcelData;
+    if (data.sorted) return;
+
+    data.onBelt = false;
+    data.returnX = parcel.x;
+    data.dragStartedAt = this.time.now;
+    parcel.setData('parcel', data);
+
+    if (data.dangerTint) {
+      data.dangerTint.setAlpha(0);
+    }
+    this.lastActionAt = this.time.now;
+    GameBridge.onDragStart?.();
+  }
+
+  private finishParcelDrag(parcel: Phaser.GameObjects.Container): void {
+    const data = parcel.getData('parcel') as ParcelData;
+    if (data.sorted || data.dragStartedAt === undefined) return;
+
+    parcel.setData('dragDuration', this.time.now - data.dragStartedAt);
+    data.dragStartedAt = undefined;
+    parcel.setData('parcel', data);
+    this.handleParcelDrop(parcel);
+  }
+
+  private drawCartZone(): void {
+    if (this.vehicleStats.capacity <= 0) return;
+
+    const { x, y, width, height } = LAYOUT.cartZone;
+    const panel = this.add
+      .rectangle(x, y, width, height, 0x17345d, 0.92)
+      .setDepth(18)
+      .setStrokeStyle(3, 0xfbbf24);
+    this.add
+      .rectangle(x, y + height / 2 - 6, width - 16, 8, 0x0f2744, 0.9)
+      .setDepth(18);
+    this.add
+      .text(x - width / 2 + 22, y - 4, this.vehicleStats.icon, { fontSize: '24px' })
+      .setOrigin(0.5)
+      .setDepth(19);
+    this.cartLabel = this.add
+      .text(x + 18, y - 2, `0/${this.vehicleStats.capacity}`, {
+        fontFamily: 'Arial Black',
+        fontSize: '14px',
+        color: '#fde68a',
       })
-      .setOrigin(0.5);
-
-    bubble.add([graphics, this.hintText]);
-    bubble.setAlpha(0).setScale(0.82);
-    this.tutorialBubble = bubble;
-    this.tweens.add({
-      targets: bubble,
-      alpha: 1,
-      scaleX: 1,
-      scaleY: 1,
-      duration: 360,
-      ease: 'Back.easeOut',
-    });
+      .setOrigin(0.5)
+      .setDepth(19);
+    this.add
+      .text(x, y - height / 2 - 12, 'CART · auto-routes when full', {
+        fontFamily: 'Arial Black',
+        fontSize: '10px',
+        color: '#9eb6d8',
+      })
+      .setOrigin(0.5)
+      .setDepth(19);
+    this.cartZone = this.add.zone(x, y, width + 20, height + 16).setDepth(17);
+    panel.setData('cartPanel', true);
   }
 
   private drawBoosters(): void {
@@ -373,37 +432,16 @@ export class SortingScene extends Phaser.Scene {
     const destination = Phaser.Utils.Array.GetRandom(this.levelConfig.destinations);
     const parcel = createParcelBox(this, destination)
       .setPosition(LAYOUT.beltLeft, LAYOUT.beltY - 8)
-      .setDepth(15);
-    parcel.setInteractive({ useHandCursor: true, draggable: true });
+      .setDepth(100);
     parcel.setData('parcel', {
       destinationId: destination.id,
       sorted: false,
       onBelt: true,
+      onCart: false,
       returnX: parcel.x,
       spawnTime: this.time.now,
     } satisfies ParcelData);
-    this.input.setDraggable(parcel);
-
-    let dragStart = 0;
-    parcel.on('dragstart', () => {
-      const data = parcel.getData('parcel') as ParcelData;
-      data.onBelt = false;
-      data.returnX = parcel.x;
-      dragStart = this.time.now;
-      parcel.setData('parcel', data).setDepth(80).setScale(1.08);
-      this.tweens.add({ targets: parcel, angle: -3, duration: 90, yoyo: true });
-      if (data.dangerTint) data.dangerTint.setAlpha(0);
-    });
-    parcel.on('drag', (_pointer: Phaser.Input.Pointer, dragX: number, dragY: number) => {
-      parcel.setPosition(
-        Phaser.Math.Clamp(dragX, 34, GAME_WIDTH - 34),
-        Phaser.Math.Clamp(dragY, 105, 570)
-      );
-    });
-    parcel.on('dragend', () => {
-      parcel.setData('dragDuration', this.time.now - dragStart);
-      this.handleParcelDrop(parcel);
-    });
+    setupParcelPointerInput(this, parcel, this.parcelDragHandlers());
 
     this.beltParcels.push({ container: parcel, destination });
     this.spawnedCount += 1;
@@ -415,6 +453,12 @@ export class SortingScene extends Phaser.Scene {
     this.lastActionAt = this.time.now;
 
     const data = parcel.getData('parcel') as ParcelData;
+
+    if (this.isInCartZone(parcel.x, parcel.y) && !data.onCart) {
+      this.tryLoadParcelToCart(parcel, data);
+      return;
+    }
+
     const destination = this.destinationZones.find(
       ({ zone }) =>
         Math.abs(parcel.x - zone.x) <= zone.width / 2 &&
@@ -423,8 +467,13 @@ export class SortingScene extends Phaser.Scene {
     parcel.setScale(1).setAngle(0);
 
     if (!destination) {
-      this.returnParcelToBelt(parcel, data);
-      this.flashHint('Drop it inside a city bin', '#fbbf24');
+      if (data.onCart) {
+        this.layoutCartParcels();
+        this.flashStatus('Drop on a city bin', '#fbbf24');
+      } else {
+        this.returnParcelToBelt(parcel, data);
+        this.flashStatus('Drop it inside a city bin', '#fbbf24');
+      }
       return;
     }
 
@@ -433,6 +482,131 @@ export class SortingScene extends Phaser.Scene {
     } else {
       this.handleWrongDelivery(parcel, destination, data);
     }
+  }
+
+  private isInCartZone(x: number, y: number): boolean {
+    if (this.vehicleStats.capacity <= 0 || !this.cartZone) return false;
+    return (
+      Math.abs(x - this.cartZone.x) <= this.cartZone.width / 2 &&
+      Math.abs(y - this.cartZone.y) <= this.cartZone.height / 2
+    );
+  }
+
+  private tryLoadParcelToCart(parcel: Phaser.GameObjects.Container, data: ParcelData): void {
+    if (this.cartDelivering || this.cartLoad.length >= this.vehicleStats.capacity) {
+      this.flashStatus(this.cartDelivering ? 'Cart is routing…' : 'Cart full — wait for auto route', '#fbbf24');
+      this.returnParcelToBelt(parcel, data);
+      return;
+    }
+
+    data.onBelt = false;
+    data.onCart = true;
+    parcel.setData('parcel', data);
+    this.beltParcels = this.beltParcels.filter((entry) => entry.container !== parcel);
+    if (data.dangerTint) {
+      data.dangerTint.destroy();
+      data.dangerTint = undefined;
+    }
+
+    this.cartLoad.push({ container: parcel, destinationId: data.destinationId });
+    this.cartUses += 1;
+    this.layoutCartParcels();
+    setupParcelPointerInput(this, parcel, this.parcelDragHandlers());
+    this.flashStatus(`Loaded ${this.cartLoad.length}/${this.vehicleStats.capacity}`, '#93c5fd');
+    this.emitStats();
+
+    if (this.cartLoad.length >= this.vehicleStats.capacity) {
+      this.autoDeliverCart();
+    }
+  }
+
+  private layoutCartParcels(): void {
+    const { x, y } = LAYOUT.cartZone;
+    const count = this.cartLoad.length;
+    const spacing = count <= 2 ? 36 : 28;
+    const startX = x - ((count - 1) * spacing) / 2;
+    this.cartLoad.forEach((entry, index) => {
+      entry.container
+        .setPosition(startX + index * spacing, y + 4)
+        .setScale(0.55)
+        .setDepth(150);
+    });
+    this.cartLabel?.setText(`${this.cartLoad.length}/${this.vehicleStats.capacity}`);
+  }
+
+  /** When the cart hits capacity, send each parcel to its matching city bin. */
+  private autoDeliverCart(): void {
+    if (this.cartDelivering || this.cartLoad.length === 0 || this.levelEnded) return;
+
+    this.cartDelivering = true;
+    this.flashStatus('Cart full — auto routing!', '#fde68a');
+    showFloatingText(this, LAYOUT.cartZone.x, LAYOUT.cartZone.y - 40, 'AUTO ROUTE!', '#fbbf24');
+
+    const queue = [...this.cartLoad];
+    queue.forEach(({ container }) => container.disableInteractive());
+
+    queue.forEach((entry, index) => {
+      this.time.delayedCall(180 + index * 260, () => {
+        if (this.levelEnded) return;
+
+        const data = entry.container.getData('parcel') as ParcelData;
+        if (!data || data.sorted) {
+          if (index === queue.length - 1) this.cartDelivering = false;
+          return;
+        }
+
+        const destination = this.destinationZones.find((zone) => zone.config.id === entry.destinationId);
+        if (!destination) {
+          this.returnParcelToBelt(entry.container, data);
+          this.removeFromCart(entry.container);
+          if (index === queue.length - 1) this.cartDelivering = false;
+          return;
+        }
+
+        this.handleCorrectDelivery(entry.container, destination, data);
+
+        if (index === queue.length - 1) {
+          this.cartDelivering = false;
+          if (!this.levelEnded) {
+            this.flashStatus('Cart cleared — load again', '#79ff8b');
+          }
+        }
+      });
+    });
+  }
+
+  private removeFromCart(parcel: Phaser.GameObjects.Container): void {
+    this.cartLoad = this.cartLoad.filter((entry) => entry.container !== parcel);
+    this.layoutCartParcels();
+  }
+
+  private applyRouteCombo(destinationId: string): number {
+    if (this.routeStreakDest === destinationId) {
+      this.routeStreakCount += 1;
+    } else {
+      this.routeStreakDest = destinationId;
+      this.routeStreakCount = 1;
+    }
+
+    const bonus = calculateRouteBonus(this.routeStreakCount, this.vehicleStats.routeBonusMultiplier);
+    if (bonus > 0) {
+      this.routeBonusEarned += bonus;
+      const dest = this.levelConfig.destinations.find((d) => d.id === destinationId);
+      const label = dest?.code ?? destinationId.toUpperCase();
+      if (this.routeStreakCount >= 10) {
+        showFloatingText(this, GAME_WIDTH / 2, 220, `${label} ROUTE COMBO! +${bonus}`, '#fde68a');
+      } else if (this.routeStreakCount >= 5) {
+        showFloatingText(this, GAME_WIDTH / 2, 220, `${label} route +${bonus}`, '#fcd34d');
+      } else if (this.routeStreakCount >= 3) {
+        showFloatingText(this, GAME_WIDTH / 2, 220, `Route bonus +${bonus}`, '#bef264');
+      }
+    }
+    return bonus;
+  }
+
+  private resetRouteCombo(): void {
+    this.routeStreakDest = null;
+    this.routeStreakCount = 0;
   }
 
   private getComboMultiplier(): number {
@@ -464,6 +638,7 @@ export class SortingScene extends Phaser.Scene {
   ): void {
     data.sorted = true;
     parcel.setData('parcel', data).disableInteractive();
+    if (data.onCart) this.removeFromCart(parcel);
     this.beltParcels = this.beltParcels.filter((entry) => entry.container !== parcel);
     if (data.dangerTint) data.dangerTint.destroy();
 
@@ -474,11 +649,12 @@ export class SortingScene extends Phaser.Scene {
     const base = this.levelConfig.scorePerCorrect;
     const comboBonus = this.getComboBonus();
     const fastBonus = this.isFastSort(data, parcel) ? this.levelConfig.fastSortBonus : 0;
-    const points = base * mult + comboBonus + fastBonus;
+    const routeBonus = this.applyRouteCombo(data.destinationId);
+    const cartBonus = data.onCart ? 3 : 0;
+    const points = base * mult + comboBonus + fastBonus + routeBonus + cartBonus;
 
     this.score += points;
     this.sortedCount += 1;
-    this.dismissTutorial();
     this.comboText.setText(`x${mult}`);
     this.lastActionAt = this.time.now;
 
@@ -526,6 +702,7 @@ export class SortingScene extends Phaser.Scene {
   ): void {
     this.mistakeCount += 1;
     this.comboStreak = 0;
+    this.resetRouteCombo();
     this.comboText.setText('x1');
     this.score = Math.max(0, this.score - this.levelConfig.penaltyPerWrong);
     this.lastActionAt = this.time.now;
@@ -548,18 +725,20 @@ export class SortingScene extends Phaser.Scene {
       onComplete: () => destination.container.setAngle(0),
     });
     this.returnParcelToBelt(parcel, data);
+    if (data.onCart) this.removeFromCart(parcel);
     this.emitStats();
 
     if (this.mistakeCount >= this.levelConfig.maxMistakes) {
       this.endLevel(false, 'Too many mistakes!');
     } else {
-      this.flashHint('Read the parcel code carefully', '#9b1c1c');
+      this.flashStatus('Read the parcel code carefully', '#9b1c1c');
     }
   }
 
   private returnParcelToBelt(parcel: Phaser.GameObjects.Container, data: ParcelData): void {
     data.onBelt = true;
-    parcel.setData('parcel', data).setDepth(15);
+    data.onCart = false;
+    parcel.setData('parcel', data).setDepth(100).setScale(1);
     this.tweens.add({
       targets: parcel,
       x: Phaser.Math.Clamp(data.returnX, LAYOUT.beltLeft, LAYOUT.beltRight - 35),
@@ -575,6 +754,7 @@ export class SortingScene extends Phaser.Scene {
 
     this.missedCount += 1;
     this.comboStreak = 0;
+    this.resetRouteCombo();
     this.comboText.setText('x1');
     this.score = Math.max(0, this.score - this.levelConfig.penaltyPerMissed);
     this.lastActionAt = this.time.now;
@@ -612,28 +792,13 @@ export class SortingScene extends Phaser.Scene {
       return;
     }
 
+    const minCartUses = this.levelConfig.minCartUses ?? 0;
+    if (minCartUses > 0 && this.cartUses < minCartUses) {
+      this.endLevel(false, `Use your cart for at least ${minCartUses} parcels!`);
+      return;
+    }
+
     this.endLevel(true, 'Shift complete!');
-  }
-
-  private flashHint(message: string, color: string): void {
-    if (this.tutorialDismissed || !this.hintText?.active) return;
-    this.hintText.setText(message).setColor(color);
-  }
-
-  private dismissTutorial(): void {
-    if (this.tutorialDismissed || !this.tutorialBubble) return;
-    this.tutorialDismissed = true;
-    const bubble = this.tutorialBubble;
-    this.tweens.add({
-      targets: bubble,
-      alpha: 0,
-      y: bubble.y - 8,
-      scaleX: 0.94,
-      scaleY: 0.94,
-      duration: 280,
-      ease: 'Quad.easeIn',
-      onComplete: () => bubble.destroy(true),
-    });
   }
 
   private flashStatus(message: string, color: string): void {
@@ -643,10 +808,9 @@ export class SortingScene extends Phaser.Scene {
     });
   }
 
-  private emitStats(): void {
+  private buildStats(): GameStats {
     const mult = this.getComboMultiplier();
-    this.scoreHudText?.setText(String(this.score));
-    const stats: GameStats = {
+    return {
       score: this.score,
       sorted: this.sortedCount,
       mistakes: this.mistakeCount,
@@ -657,7 +821,19 @@ export class SortingScene extends Phaser.Scene {
       comboMultiplier: mult,
       comboStreak: this.comboStreak,
       bestCombo: this.bestCombo,
+      cartLoad: this.cartLoad.length,
+      cartCapacity: this.vehicleStats.capacity,
+      routeStreak: this.routeStreakCount,
+      routeDestination: this.routeStreakDest,
+      routeBonusEarned: this.routeBonusEarned,
+      cartUses: this.cartUses,
+      vehicleName: this.vehicleStats.name,
     };
+  }
+
+  private emitStats(): void {
+    const stats = this.buildStats();
+    this.scoreHudText?.setText(String(stats.score));
     GameBridge.onStatsUpdate?.(stats);
   }
 
@@ -671,18 +847,7 @@ export class SortingScene extends Phaser.Scene {
     this.flashStatus(message, won ? '#79ff8b' : '#ff7474');
     this.supervisor.speak(won ? 'win' : 'fail', true);
 
-    const stats: GameStats = {
-      score: this.score,
-      sorted: this.sortedCount,
-      mistakes: this.mistakeCount,
-      missed: this.missedCount,
-      target: this.levelConfig.parcelsToSort,
-      timeLeftSec: this.timeLeftSec,
-      minScore: this.levelConfig.minScore,
-      comboMultiplier: this.getComboMultiplier(),
-      comboStreak: this.comboStreak,
-      bestCombo: this.bestCombo,
-    };
+    const stats = this.buildStats();
 
     this.time.delayedCall(700, () => GameBridge.onLevelEnd?.(won, stats, message));
   }
@@ -702,9 +867,12 @@ export class SortingScene extends Phaser.Scene {
 
     this.beltParcels.forEach(({ container }) => {
       const data = container.getData('parcel') as ParcelData;
-      if (data.onBelt && !data.sorted) {
-        container.setInteractive({ useHandCursor: true, draggable: true });
+      if ((data.onBelt || data.onCart) && !data.sorted) {
+        setupParcelPointerInput(this, container, this.parcelDragHandlers());
       }
+    });
+    this.cartLoad.forEach(({ container }) => {
+      setupParcelPointerInput(this, container, this.parcelDragHandlers());
     });
 
     if (this.timeLeftSec !== null) {

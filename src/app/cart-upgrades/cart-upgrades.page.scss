@@ -1,0 +1,15 @@
+@import '../shared/styles/hub-page.scss';
+
+.section-title { margin: 0 0 10px; font-size: 12px; color: #9eb6d8; }
+
+.active-vehicle small { display: block; font-size: 10px; color: #9eb6d8; margin-bottom: 8px; }
+
+.active-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.active-row span { font-size: 48px; }
+.active-row h3 { margin: 0 0 4px; font-size: 16px; color: #ffd13c; }
+.active-row p { margin: 0; font-size: 11px; color: #9eb6d8; }

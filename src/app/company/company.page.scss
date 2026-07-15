@@ -1,0 +1,39 @@
+@import '../shared/styles/hub-page.scss';
+
+.company-hero { text-align: center; }
+.company-icon { font-size: 56px; display: block; margin-bottom: 8px; }
+.company-hero h2 { margin: 0; font-size: 20px; color: #ffd13c; }
+.rank-title { margin: 6px 0 2px; font-size: 14px; color: #fff; font-weight: bold; }
+.location { margin: 0; font-size: 12px; color: #9eb6d8; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-box {
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid #3d5f8f;
+  background: linear-gradient(180deg, #1a3155, #0f213f);
+  text-align: center;
+}
+
+.stat-box small { display: block; font-size: 9px; color: #9eb6d8; margin-bottom: 4px; }
+.stat-box strong { font-size: 16px; color: #ffd13c; }
+
+.section-title { margin: 0 0 10px; font-size: 12px; color: #9eb6d8; }
+
+.chapter-tag { margin: 4px 0; font-size: 10px; color: #93c5fd; letter-spacing: 0.04em; }
+.salary-tier { margin: 8px 0 0; font-size: 11px; color: #4ade80; }
+
+.rank-progress-panel small { display: block; font-size: 10px; color: #9eb6d8; margin-bottom: 6px; }
+.rank-progress-panel p { margin: 6px 0 0; font-size: 11px; color: #c8d8ef; }
+.rank-bar { height: 10px; border-radius: 8px; background: #0a1528; border: 1px solid #3d5f8f; overflow: hidden; }
+.rank-bar i { display: block; height: 100%; min-width: 4%; background: linear-gradient(90deg, #2f8fd4, #6ec8ff); }
+
+.compact-rank { opacity: 0.55; }
+.compact-rank.reached { opacity: 1; }
+.compact-rank.current { border-color: #ffc228; box-shadow: inset 0 0 0 1px #ffc22844; }
+.rank-check { font-size: 18px; color: #4ade80; align-self: center; }
