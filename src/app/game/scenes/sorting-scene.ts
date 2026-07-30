@@ -120,7 +120,7 @@ export class SortingScene extends Phaser.Scene {
     this.drawCartZone();
     this.drawBoosters();
     this.supervisor = new SupervisorKhan(this);
-    this.supervisor.speak('start', true);
+    this.playOpeningSupervisorLine();
 
     this.input.dragDistanceThreshold = 6;
     this.input.topOnly = true;
@@ -152,6 +152,30 @@ export class SortingScene extends Phaser.Scene {
         },
       });
     }
+  }
+
+  private playOpeningSupervisorLine(): void {
+    if (this.levelConfig.id === 40) {
+      this.supervisor.say('Supervisor trial. Max 1 mistake. Earn the badge.');
+      return;
+    }
+
+    if (this.levelConfig.id === 50) {
+      this.supervisor.say('Cart operator trial. Use the cart like a pro.');
+      return;
+    }
+
+    if (this.levelConfig.id >= 38 && this.levelConfig.id < 40) {
+      this.supervisor.say('Audit is coming. Clean shifts only.');
+      return;
+    }
+
+    if (this.levelConfig.id > 40) {
+      this.supervisor.say('Supervisor on duty. Accuracy bonus is live.');
+      return;
+    }
+
+    this.supervisor.speak('start', true);
   }
 
   override update(_time: number, delta: number): void {
@@ -728,7 +752,7 @@ export class SortingScene extends Phaser.Scene {
     if (data.onCart) this.removeFromCart(parcel);
     this.emitStats();
 
-    if (this.mistakeCount >= this.levelConfig.maxMistakes) {
+    if (this.mistakeCount > this.levelConfig.maxMistakes) {
       this.endLevel(false, 'Too many mistakes!');
     } else {
       this.flashStatus('Read the parcel code carefully', '#9b1c1c');
@@ -773,7 +797,7 @@ export class SortingScene extends Phaser.Scene {
     );
     this.emitStats();
 
-    if (this.missedCount >= this.levelConfig.maxMissed) {
+    if (this.missedCount > this.levelConfig.maxMissed) {
       this.endLevel(false, 'Too many missed parcels!');
     } else if (
       this.spawnedCount >= this.levelConfig.parcelsToSort &&

@@ -5,28 +5,23 @@
         <span class="player-avatar">👷</span>
         <span class="level-copy">
           <strong>LV {{ levelId }} · {{ levelName }}</strong>
-          <small>{{ currentRankTitle }} · ⭐ {{ stats.score | number }} / {{ stats.minScore }}</small>
+          <small>{{ levelScenarioTag || currentRankTitle }} · ⭐ {{ stats.score | number }} / {{ stats.minScore }}</small>
         </span>
       </button>
 
       <section class="objective-card" aria-label="Level objective">
-        <span class="parcel-icon">📦</span>
+        <span class="parcel-icon" aria-hidden="true">📦</span>
         <span class="objective-copy">
-          <small>OBJECTIVE</small>
-          <strong>{{ objectiveHint }}</strong>
-          <i><b [style.width.%]="objectivePercent"></b></i>
+          <small>PARCELS SORTED</small>
+          <strong class="parcel-progress">
+            <b>{{ stats.sorted }}</b>
+            <em>/</em>
+            <span>{{ stats.target }}</span>
+          </strong>
+          <span class="objective-hint">{{ objectiveHint }}</span>
+          <i aria-hidden="true"><b [style.width.%]="objectivePercent"></b></i>
         </span>
-        <span class="objective-count"><b>{{ stats.sorted }}</b>/{{ stats.target }}</span>
       </section>
-
-      <button
-        class="pause-button"
-        type="button"
-        (click)="togglePause()"
-        [attr.aria-label]="paused ? 'Resume game' : 'Pause game'"
-      >
-        {{ paused ? '▶' : 'Ⅱ' }}
-      </button>
     </header>
 
     <section class="sub-hud">
@@ -57,10 +52,24 @@
         <small>MISSED</small>
         <strong>{{ stats.missed }}/{{ maxMissed }}</strong>
       </div>
+      <div class="sub-stat supervisor-stat" *ngIf="levelId >= 40">
+        <small>ACCURACY</small>
+        <strong>{{ stats.mistakes === 0 && stats.missed === 0 ? '+10%' : 'WATCH' }}</strong>
+      </div>
     </section>
 
     <section class="play-stage">
       <div #gameHost class="game-host"></div>
+
+      <button
+        class="pause-button"
+        type="button"
+        *ngIf="!levelEnded"
+        (click)="togglePause()"
+        [attr.aria-label]="paused ? 'Resume game' : 'Pause game'"
+      >
+        {{ paused ? '▶' : 'Ⅱ' }}
+      </button>
 
       <div class="mistake-pips" aria-label="Mistakes">
         <span *ngFor="let pip of mistakePips" [class.used]="pip <= stats.mistakes">×</span>
@@ -100,6 +109,10 @@
           <div class="salary-line bonus" *ngIf="rewards.speedBonus"><span>Speed Bonus</span><strong>+${{ rewards.speedBonus | number }}</strong></div>
           <div class="salary-line bonus" *ngIf="rewards.comboBonus"><span>Combo Bonus</span><strong>+${{ rewards.comboBonus | number }}</strong></div>
           <div class="salary-line bonus" *ngIf="rewards.routeBonus"><span>Route Bonus</span><strong>+${{ rewards.routeBonus | number }}</strong></div>
+          <div class="salary-line bonus accuracy" *ngIf="rewards.perfectAccuracyBonus">
+            <span>Supervisor Accuracy Bonus</span>
+            <strong>+${{ rewards.perfectAccuracyBonus | number }}</strong>
+          </div>
           <div class="salary-line xp"><span>XP Earned</span><strong>+{{ rewards.xpEarned }} XP</strong></div>
           <div class="salary-total">
             <span>Total</span>
@@ -115,6 +128,21 @@
             <strong>{{ promotionRank.title | uppercase }}</strong>
             <em>{{ promotionRank.location }}</em>
           </div>
+        </div>
+
+        <div class="supervisor-dossier" *ngIf="isSupervisorTrial">
+          <h3>SUPERVISOR DOSSIER</h3>
+          <p><strong>New role:</strong> Luggage Supervisor</p>
+          <p><strong>New pay tier:</strong> $12/lv from next shift</p>
+          <p><strong>New rule:</strong> Perfect accuracy adds +10% salary</p>
+          <p class="next-tease">Next career target: Cart Operator Trial at Level 50</p>
+        </div>
+
+        <div class="supervisor-dossier cart-dossier" *ngIf="isCartOperatorTrial">
+          <h3>CART OPERATOR OFFER</h3>
+          <p><strong>New role:</strong> Cart Operator</p>
+          <p><strong>New pay tier:</strong> $15/lv from next shift</p>
+          <p><strong>Next loop:</strong> Bigger carts, route streaks, vehicle duty</p>
         </div>
 
         <div class="unlock-banner" *ngIf="levelUnlock || unlockedGear.length">

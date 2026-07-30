@@ -156,6 +156,34 @@ export class SupervisorKhan {
     });
   }
 
+  say(line: string, force = true): void {
+    const now = this.scene.time.now;
+    if (!force && now - this.lastSpeakAt < 2800) {
+      return;
+    }
+
+    this.lastSpeakAt = now;
+    this.hideTimer?.remove(false);
+    this.bubbleText.setText(line).setAlpha(1);
+    this.drawBubbleBg(line);
+    this.scene.tweens.add({
+      targets: this.container,
+      scaleX: 1.04,
+      scaleY: 1.04,
+      duration: 100,
+      yoyo: true,
+    });
+
+    this.hideTimer = this.scene.time.delayedCall(3800, () => {
+      this.scene.tweens.add({
+        targets: this.bubbleText,
+        alpha: 0,
+        duration: 300,
+        onComplete: () => this.drawBubbleBg(''),
+      });
+    });
+  }
+
   private drawBubbleBg(text: string): void {
     this.bubbleBg.clear();
     if (!text) return;

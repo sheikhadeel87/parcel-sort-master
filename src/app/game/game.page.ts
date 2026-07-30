@@ -40,6 +40,7 @@ export class GamePage implements AfterViewInit, OnDestroy {
   levelName = 'First Shift';
   objectiveHint = '';
   levelUnlock = '';
+  levelScenarioTag = '';
   stats: GameStats = {
     score: 0,
     sorted: 0,
@@ -120,12 +121,20 @@ export class GamePage implements AfterViewInit, OnDestroy {
   }
 
   goHome(): void {
-    this.router.navigate(['/home']);
+    void this.leaveShiftThenNavigate(['/home']);
   }
 
   nextLevel(): void {
     if (!this.hasNextLevel) return;
-    this.router.navigate(['/game', this.levelId + 1]);
+    void this.leaveShiftThenNavigate(['/game', this.levelId + 1]);
+  }
+
+  /** After a won shift, maybe show interstitial before leaving (never mid-sort). */
+  private async leaveShiftThenNavigate(commands: (string | number)[]): Promise<void> {
+    if (this.levelEnded && this.levelWon) {
+      await this.adService.maybeShowInterstitial(this.levelId);
+    }
+    this.router.navigate(commands);
   }
 
   get hasNextLevel(): boolean {
@@ -167,6 +176,14 @@ export class GamePage implements AfterViewInit, OnDestroy {
 
   get rankPayRate(): number {
     return this.careerService.getSalaryRate(this.levelId);
+  }
+
+  get isSupervisorTrial(): boolean {
+    return this.levelId === 40;
+  }
+
+  get isCartOperatorTrial(): boolean {
+    return this.levelId === 50;
   }
 
   togglePause(): void {
@@ -234,6 +251,7 @@ export class GamePage implements AfterViewInit, OnDestroy {
     this.levelName = level.name;
     this.objectiveHint = level.objectiveHint ?? `Sort ${level.parcelsToSort} parcels`;
     this.levelUnlock = level.unlock ?? '';
+    this.levelScenarioTag = level.scenarioTag ?? '';
     this.paused = false;
     this.mistakePips = Array.from({ length: level.maxMistakes }, (_, i) => i + 1);
     this.maxMissed = level.maxMissed;
@@ -299,7 +317,7 @@ export class GamePage implements AfterViewInit, OnDestroy {
           }
 
           this.levelWon = true;
-          const rewards = calculateShiftRewards(this.levelId, stats, stars);
+          const rewards = calculateShiftRewards(this.levelId, stats, stars, level.perfectAccuracyBonusPct ?? 0);
           this.rewards = rewards;
           this.starLabel = starDisplay(stars);
           this.showLuckyOffer = this.levelId % 5 === 0;

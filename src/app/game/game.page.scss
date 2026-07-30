@@ -2,14 +2,98 @@
 button { font: inherit; }
 .game-shell { position:relative; display:flex; flex-direction:column; width:min(100%, 430px); height:100%; min-height:680px; margin:auto; overflow:hidden; border-radius:0 0 30px 30px; background:#071426; box-shadow:0 0 40px #000; }
 
-.mission-hud { position:relative; z-index:10; height:105px; display:grid; grid-template-columns:1fr 1.55fr 58px; gap:8px; align-items:center; padding:max(9px,env(safe-area-inset-top)) 9px 9px; background:linear-gradient(180deg,#09244d,#0a315f 75%,#061b37); border-bottom:4px solid #143f70; box-shadow:0 6px 12px #0009; color:white; }
+.mission-hud { position:relative; z-index:10; height:105px; display:grid; grid-template-columns:1.05fr 1fr; gap:8px; align-items:center; padding:max(9px,env(safe-area-inset-top)) 9px 9px; background:linear-gradient(180deg,#09244d,#0a315f 75%,#061b37); border-bottom:4px solid #143f70; box-shadow:0 6px 12px #0009; color:white; }
 .player-card,.objective-card,.pause-button { border:2px solid #315d91; background:linear-gradient(145deg,#143e70,#081d3e); box-shadow:inset 0 0 0 2px #0a2348,0 3px 7px #0008; }
 .player-card { height:78px; border-radius:19px; color:white; display:flex; align-items:center; padding:4px 8px 4px 3px; gap:6px; }
 .player-avatar { display:grid; place-items:center; flex:0 0 61px; width:61px; height:61px; margin-left:-3px; border-radius:50%; background:linear-gradient(#9de4ff,#4b9ed9); border:3px solid white; box-shadow:0 2px 6px #0008; font-size:38px; }
 .level-copy { min-width:0; display:grid; gap:7px; text-align:left; }.level-copy strong{white-space:nowrap;font-size:17px;text-shadow:0 2px #000}.level-copy small{font-size:15px;white-space:nowrap;color:#fff}
-.objective-card { height:78px; border-radius:19px; display:grid; grid-template-columns:40px 1fr 42px; gap:4px; align-items:center; padding:6px 7px; }
-.parcel-icon{font-size:30px}.objective-copy{display:grid;gap:3px;min-width:0}.objective-copy small{font-size:10px;text-align:center;font-weight:900}.objective-copy strong{font-size:13px;line-height:1.05;white-space:nowrap}.objective-copy i{height:10px;border-radius:8px;background:#061329;border:1px solid #183c67;overflow:hidden}.objective-copy b{display:block;min-width:4%;height:100%;border-radius:inherit;background:linear-gradient(#ffcf2b,#f29c00);box-shadow:0 0 6px #ffb000}.objective-count{align-self:end;padding-bottom:7px;font-size:13px}.objective-count b{font-size:24px;color:#ffd238}
-.pause-button{width:54px;height:62px;border-radius:17px;color:white;font-size:30px;font-weight:1000;border-color:#4b86bd;text-shadow:0 2px #000;background:linear-gradient(#2674bd,#0c4690);box-shadow:inset 0 0 10px #58a9ed,0 4px 7px #0008}
+.objective-card {
+  height: 78px;
+  border-radius: 19px;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px 6px 6px;
+  min-width: 0;
+}
+.parcel-icon { font-size: 28px; line-height: 1; }
+.objective-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+.objective-copy > small {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #9eb6d8;
+}
+.parcel-progress {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.parcel-progress b {
+  font-size: 26px;
+  color: #ffd238;
+  text-shadow: 0 1px #000;
+}
+.parcel-progress em {
+  font-style: normal;
+  font-size: 16px;
+  color: #7c9bbc;
+  font-weight: 800;
+}
+.parcel-progress span {
+  font-size: 20px;
+  color: #ffffff;
+  font-weight: 900;
+}
+.objective-hint {
+  font-size: 11px;
+  line-height: 1.1;
+  color: #dbeafe;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.objective-copy > i {
+  display: block;
+  height: 7px;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: #061329;
+  border: 1px solid #183c67;
+  overflow: hidden;
+}
+.objective-copy > i b {
+  display: block;
+  min-width: 4%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(#ffcf2b, #f29c00);
+  box-shadow: 0 0 6px #ffb000;
+}
+.pause-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 25;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: white;
+  font-size: 22px;
+  font-weight: 1000;
+  border-color: #4b86bd;
+  text-shadow: 0 2px #000;
+  background: linear-gradient(#2674bd, #0c4690);
+  box-shadow: inset 0 0 10px #58a9ed, 0 4px 10px #000a;
+}
 
 .play-stage { position:relative; flex:1; min-height:0; overflow:hidden; }
 .sub-hud { position:relative; z-index:9; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; padding:6px 10px 4px; background:#061b37; border-bottom:2px solid #143f70; pointer-events:none; flex-shrink:0; }
@@ -20,6 +104,7 @@ button { font: inherit; }
 .sub-stat { min-width:72px; padding:4px 10px; border-radius:10px; text-align:center; background:#0c274a; border:1px solid #315d91; color:#fff; }
 .sub-stat small { display:block; font-size:9px; color:#87a6ca; letter-spacing:0.05em; }
 .sub-stat strong { font-size:15px; color:#ffd238; }
+.supervisor-stat{border-color:#f59e0b;background:linear-gradient(180deg,#3a250a,#10213d)}.supervisor-stat small{color:#fed7aa}.supervisor-stat strong{color:#fb923c}
 .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; text-align:left; }
 .result-grid div { padding:8px 10px; border-radius:10px; background:#06152c; border:1px solid #375a82; }
 .result-grid small { display:block; font-size:9px; color:#87a6ca; }
@@ -54,6 +139,7 @@ button { font: inherit; }
 .salary-line{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;border-bottom:1px solid #1a3050}
 .salary-line:last-of-type{border-bottom:0}.salary-line span{color:#87a6ca}.salary-line strong{color:#fff}
 .salary-line.bonus strong{color:#4ade80}.salary-line.xp strong{color:#a78bfa}
+.salary-line.accuracy span{color:#fed7aa}.salary-line.accuracy strong{color:#fb923c}
 .salary-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:2px solid #375a82}
 .salary-total span{color:#ffd13c;font-size:12px;font-weight:bold}.salary-total strong{font-size:26px;color:#ffd13c}
 .salary-total em{flex:1 1 100%;margin-top:4px;font-size:10px;color:#4ade80;font-style:normal;text-align:right}
@@ -75,5 +161,22 @@ button { font: inherit; }
 .job-offer p{margin:4px 0;font-size:12px;color:#e8d9ff}.job-offer strong{color:#fff}
 .job-offer .salary-bump{color:#4ade80;font-weight:bold;font-size:14px}
 .job-offer .mechanic-note{font-size:11px;color:#c9a8ff;font-style:italic}
+.supervisor-dossier{margin:10px 0;padding:12px;border-radius:14px;background:linear-gradient(135deg,#5a2a05,#17111f);border:2px solid #fb923c;text-align:left}
+.supervisor-dossier h3{margin:0 0 8px;font-size:15px;color:#fed7aa;text-align:center;letter-spacing:.04em}
+.supervisor-dossier p{margin:4px 0;font-size:12px;color:#ffedd5}.supervisor-dossier strong{color:#fff}
+.supervisor-dossier .next-tease{margin-top:8px;padding-top:8px;border-top:1px solid #fb923c66;color:#fde68a;font-weight:900}
+.cart-dossier{background:linear-gradient(135deg,#123b2d,#10182c);border-color:#4ade80}.cart-dossier h3{color:#bbf7d0}
 
-@media (max-width:380px){.mission-hud{grid-template-columns:1fr 1.35fr 48px;gap:4px;padding-inline:5px}.player-avatar{flex-basis:50px;width:50px;height:50px;font-size:30px}.player-card,.objective-card{height:70px}.level-copy strong{font-size:14px}.level-copy small{font-size:12px}.parcel-icon{font-size:23px}.objective-copy strong{font-size:11px}.objective-count b{font-size:20px}.pause-button{width:46px;height:56px}.game-shell{min-height:620px}}
+@media (max-width:380px){
+  .mission-hud{grid-template-columns:1fr 1fr;gap:4px;padding-inline:5px}
+  .player-avatar{flex-basis:50px;width:50px;height:50px;font-size:30px}
+  .player-card,.objective-card{height:70px}
+  .level-copy strong{font-size:14px}
+  .level-copy small{font-size:12px}
+  .parcel-icon{font-size:22px}
+  .parcel-progress b{font-size:22px}
+  .parcel-progress span{font-size:17px}
+  .objective-hint{font-size:10px}
+  .pause-button{top:8px;right:8px;width:40px;height:40px;font-size:18px;border-radius:12px}
+  .game-shell{min-height:620px}
+}

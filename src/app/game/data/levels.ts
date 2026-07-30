@@ -1,6 +1,6 @@
 import { LevelConfig } from '../models/level-config';
 
-export const MAX_LEVEL = 30;
+export const MAX_LEVEL = 50;
 
 const CITIES = {
   lahore: { id: 'lahore', code: 'LHR', label: 'Lahore', color: 0x2563eb },
@@ -35,6 +35,8 @@ interface LevelSpec {
   minScore?: number;
   minStarsRequired?: number;
   minCartUses?: number;
+  perfectAccuracyBonusPct?: number;
+  scenarioTag?: string;
 }
 
 function minScoreFor(parcels: number, bonus = 0): number {
@@ -70,6 +72,8 @@ function buildLevel(spec: LevelSpec): LevelConfig {
     objectiveHint: spec.objectiveHint,
     minStarsRequired: spec.minStarsRequired,
     minCartUses: spec.minCartUses,
+    perfectAccuracyBonusPct: spec.perfectAccuracyBonusPct,
+    scenarioTag: spec.scenarioTag,
     ...DEFAULT_SCORING,
   };
 }
@@ -131,6 +135,54 @@ const LEVEL_SPECS: LevelSpec[] = [
     destinations: FOUR_CITIES,
     maxMistakes: 2,
     maxMissed: 1,
+  },
+  { id: 31, name: 'New Warehouse Floor', parcelsToSort: 32, unlock: 'Supervisor training arc', objectiveHint: 'Handle the bigger floor', destinations: FOUR_CITIES, maxMistakes: 2, maxMissed: 2 },
+  { id: 32, name: 'Mixed Bag Tags', parcelsToSort: 34, unlock: 'Cleaner label discipline', objectiveHint: 'Read every tag before sorting', destinations: FOUR_CITIES, maxMistakes: 2, maxMissed: 2 },
+  { id: 33, name: 'Rush Belt Watch', parcelsToSort: 34, unlock: 'Belt audit warning', objectiveHint: 'Keep the belt from backing up', destinations: FOUR_CITIES, maxMistakes: 2, maxMissed: 2, beltSpeed: 66 },
+  { id: 34, name: 'Cart Marshal', parcelsToSort: 34, unlock: 'Cart discipline', objectiveHint: 'Load 6 parcels on your cart', destinations: FOUR_CITIES, maxMistakes: 2, maxMissed: 2, minCartUses: 6 },
+  { id: 35, name: 'Senior Sorter', parcelsToSort: 36, unlock: 'Senior sorter stripes', objectiveHint: 'Prove senior-floor control', destinations: FOUR_CITIES, maxMistakes: 2, maxMissed: 2 },
+  { id: 36, name: 'Mistake Watch', parcelsToSort: 34, unlock: 'Audit clipboard', objectiveHint: 'Finish with max 1 mistake', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 2 },
+  { id: 37, name: 'VIP Luggage', parcelsToSort: 36, unlock: 'VIP bag handling', objectiveHint: 'Protect the priority luggage', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 2, minScore: 330 },
+  { id: 38, name: 'Khan Audit Warning', parcelsToSort: 36, unlock: 'Supervisor trial soon', objectiveHint: 'Khan is watching accuracy', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1 },
+  { id: 39, name: 'Final Prep Shift', parcelsToSort: 38, unlock: 'Next: Supervisor Trial', objectiveHint: 'Pass the final prep shift', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, minCartUses: 6 },
+  {
+    id: 40,
+    name: 'Supervisor Trial',
+    parcelsToSort: 40,
+    unlock: 'Luggage Supervisor promotion',
+    objectiveHint: 'Pass audit: max 1 mistake',
+    destinations: FOUR_CITIES,
+    maxMistakes: 1,
+    maxMissed: 1,
+    minStarsRequired: 2,
+    minCartUses: 6,
+    minScore: 370,
+    perfectAccuracyBonusPct: 10,
+    scenarioTag: 'PROMOTION TRIAL',
+  },
+  { id: 41, name: 'Supervisor Morning Rush', parcelsToSort: 40, unlock: 'Supervisor pay active', objectiveHint: 'Run the line cleanly', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, perfectAccuracyBonusPct: 10 },
+  { id: 42, name: 'Priority Counter Bags', parcelsToSort: 42, unlock: 'Priority bag bonus', objectiveHint: 'Avoid mistakes under pressure', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, perfectAccuracyBonusPct: 10 },
+  { id: 43, name: 'Lost Tag Recovery', parcelsToSort: 40, unlock: 'Lost-tag protocol', objectiveHint: 'Keep combos while labels mix', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, perfectAccuracyBonusPct: 10 },
+  { id: 44, name: 'Heavy Line Control', parcelsToSort: 42, unlock: 'Heavy-line authority', objectiveHint: 'Use cart routes to stay ahead', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, minCartUses: 7, perfectAccuracyBonusPct: 10 },
+  { id: 45, name: 'Contract Handler Preview', parcelsToSort: 42, unlock: 'Contract handler preview', objectiveHint: 'Hit a stronger salary target', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, minScore: 405, perfectAccuracyBonusPct: 10 },
+  { id: 46, name: 'Multi-City Audit', parcelsToSort: 44, unlock: 'Multi-city supervisor board', objectiveHint: 'Control all four city bins', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, perfectAccuracyBonusPct: 10 },
+  { id: 47, name: 'Crew Coordination', parcelsToSort: 44, unlock: 'Crew coordination tease', objectiveHint: 'Load 8 parcels on your cart', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, minCartUses: 8, perfectAccuracyBonusPct: 10 },
+  { id: 48, name: 'Inspection Shift', parcelsToSort: 44, unlock: 'Inspection pressure', objectiveHint: 'No missed luggage target', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 0, perfectAccuracyBonusPct: 10 },
+  { id: 49, name: 'Bus Driver Interview', parcelsToSort: 46, unlock: 'Next: Cart Operator trial', objectiveHint: 'Prepare for vehicle duty', destinations: FOUR_CITIES, maxMistakes: 1, maxMissed: 1, minCartUses: 8, perfectAccuracyBonusPct: 10 },
+  {
+    id: 50,
+    name: 'Cart Operator Trial',
+    parcelsToSort: 46,
+    unlock: 'Cart Operator job offer',
+    objectiveHint: 'Deliver 10 cart loads',
+    destinations: FOUR_CITIES,
+    maxMistakes: 1,
+    maxMissed: 1,
+    minCartUses: 10,
+    minStarsRequired: 2,
+    minScore: 450,
+    perfectAccuracyBonusPct: 10,
+    scenarioTag: 'NEW JOB TRIAL',
   },
 ];
 
