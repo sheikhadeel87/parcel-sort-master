@@ -156,22 +156,22 @@ export class SortingScene extends Phaser.Scene {
 
   private playOpeningSupervisorLine(): void {
     if (this.levelConfig.id === 40) {
-      this.supervisor.say('Supervisor trial. Max 1 mistake. Earn the badge.');
+      this.supervisor.say('Audit shift. Keep mistakes low for senior sorter evaluation.');
       return;
     }
 
     if (this.levelConfig.id === 50) {
-      this.supervisor.say('Cart operator trial. Use the cart like a pro.');
+      this.supervisor.say('Senior sorter trial. Fragile parcels need careful hands.');
       return;
     }
 
     if (this.levelConfig.id >= 38 && this.levelConfig.id < 40) {
-      this.supervisor.say('Audit is coming. Clean shifts only.');
+      this.supervisor.say('Senior sorter evaluation is coming. Clean shifts only.');
       return;
     }
 
-    if (this.levelConfig.id > 40) {
-      this.supervisor.say('Supervisor on duty. Accuracy bonus is live.');
+    if (this.levelConfig.id > 50) {
+      this.supervisor.say('Senior sorter on duty. Accuracy bonus is live.');
       return;
     }
 
@@ -717,6 +717,7 @@ export class SortingScene extends Phaser.Scene {
 
     this.emitStats();
     this.checkLevelComplete();
+    this.checkShiftResolved();
   }
 
   private handleWrongDelivery(
@@ -797,15 +798,7 @@ export class SortingScene extends Phaser.Scene {
     );
     this.emitStats();
 
-    if (this.missedCount > this.levelConfig.maxMissed) {
-      this.endLevel(false, 'Too many missed parcels!');
-    } else if (
-      this.spawnedCount >= this.levelConfig.parcelsToSort &&
-      this.beltParcels.length === 0 &&
-      this.sortedCount < this.levelConfig.parcelsToSort
-    ) {
-      this.endLevel(false, 'Not enough parcels sorted!');
-    }
+    this.checkShiftResolved();
   }
 
   private checkLevelComplete(): void {
@@ -823,6 +816,28 @@ export class SortingScene extends Phaser.Scene {
     }
 
     this.endLevel(true, 'Shift complete!');
+  }
+
+  private checkShiftResolved(): void {
+    if (this.levelEnded) return;
+
+    if (this.mistakeCount > this.levelConfig.maxMistakes) {
+      this.endLevel(false, 'Too many mistakes!');
+      return;
+    }
+
+    if (this.missedCount > this.levelConfig.maxMissed) {
+      this.endLevel(false, 'Too many missed parcels!');
+      return;
+    }
+
+    const allParcelsSpawned = this.spawnedCount >= this.levelConfig.parcelsToSort;
+    const noActiveParcels = this.beltParcels.length === 0 && this.cartLoad.length === 0;
+    const allAccountedFor = this.sortedCount + this.missedCount >= this.levelConfig.parcelsToSort;
+
+    if (allParcelsSpawned && noActiveParcels && allAccountedFor && this.sortedCount < this.levelConfig.parcelsToSort) {
+      this.endLevel(false, 'Not enough parcels sorted!');
+    }
   }
 
   private flashStatus(message: string, color: string): void {

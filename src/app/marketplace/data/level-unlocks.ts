@@ -12,5 +12,5 @@ export const LEVEL_ITEM_UNLOCKS: Record<number, string[]> = {
   16: ['airline-staff'],
   20: ['vest'],
   25: ['sorting-uniform'],
-  40: ['luggage-supervisor', 'supervisor-badge'],
+  50: ['senior-sorter-uniform', 'fragile-handler-badge'],
 };

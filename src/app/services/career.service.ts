@@ -62,6 +62,6 @@ export class CareerService {
   }
 
   isPromotionMilestone(levelId: number): boolean {
-    return PROMOTION_MILESTONE_LEVELS.includes(levelId);
+    return PROMOTION_MILESTONE_LEVELS.includes(levelId) || !!this.checkPromotion(levelId);
   }
 }

@@ -178,12 +178,12 @@ export class GamePage implements AfterViewInit, OnDestroy {
     return this.careerService.getSalaryRate(this.levelId);
   }
 
-  get isSupervisorTrial(): boolean {
-    return this.levelId === 40;
+  get isSeniorSorterTrial(): boolean {
+    return this.levelId === 50;
   }
 
-  get isCartOperatorTrial(): boolean {
-    return this.levelId === 50;
+  get isFragileMasterShift(): boolean {
+    return this.levelId === 60;
   }
 
   togglePause(): void {

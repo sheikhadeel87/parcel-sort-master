@@ -13,9 +13,9 @@ const LINES: Record<SupervisorEvent, string[]> = {
   fail: ['The belt won today, rookie.', 'Read labels, not dreams.', 'Shift failed. Try again now.'],
 };
 
-/** Bottom-left — out of the drag lane */
-export const SUPERVISOR_X = 62;
-export const SUPERVISOR_Y = 548;
+/** Left floor beside the cart — out of city bins and drag targets. */
+export const SUPERVISOR_X = 48;
+export const SUPERVISOR_Y = 400;
 
 /** Stylized 2D supervisor (matches briefcase art — no photo sprite). */
 function buildSupervisorFigure(scene: Phaser.Scene): Phaser.GameObjects.Container {

@@ -52,7 +52,7 @@
         <small>MISSED</small>
         <strong>{{ stats.missed }}/{{ maxMissed }}</strong>
       </div>
-      <div class="sub-stat supervisor-stat" *ngIf="levelId >= 40">
+      <div class="sub-stat supervisor-stat" *ngIf="levelId >= 50">
         <small>ACCURACY</small>
         <strong>{{ stats.mistakes === 0 && stats.missed === 0 ? '+10%' : 'WATCH' }}</strong>
       </div>
@@ -110,7 +110,7 @@
           <div class="salary-line bonus" *ngIf="rewards.comboBonus"><span>Combo Bonus</span><strong>+${{ rewards.comboBonus | number }}</strong></div>
           <div class="salary-line bonus" *ngIf="rewards.routeBonus"><span>Route Bonus</span><strong>+${{ rewards.routeBonus | number }}</strong></div>
           <div class="salary-line bonus accuracy" *ngIf="rewards.perfectAccuracyBonus">
-            <span>Supervisor Accuracy Bonus</span>
+            <span>Senior Sorter Accuracy Bonus</span>
             <strong>+${{ rewards.perfectAccuracyBonus | number }}</strong>
           </div>
           <div class="salary-line xp"><span>XP Earned</span><strong>+{{ rewards.xpEarned }} XP</strong></div>
@@ -130,19 +130,20 @@
           </div>
         </div>
 
-        <div class="supervisor-dossier" *ngIf="isSupervisorTrial">
-          <h3>SUPERVISOR DOSSIER</h3>
-          <p><strong>New role:</strong> Luggage Supervisor</p>
+        <div class="supervisor-dossier" *ngIf="isSeniorSorterTrial">
+          <h3>SENIOR SORTER DOSSIER</h3>
+          <p><strong>New role:</strong> Senior Sorter</p>
           <p><strong>New pay tier:</strong> $12/lv from next shift</p>
+          <p><strong>New mechanic:</strong> Fragile parcel handling begins</p>
           <p><strong>New rule:</strong> Perfect accuracy adds +10% salary</p>
-          <p class="next-tease">Next career target: Cart Operator Trial at Level 50</p>
+          <p class="next-tease">Next career target: Cart Operator at Level 75</p>
         </div>
 
-        <div class="supervisor-dossier cart-dossier" *ngIf="isCartOperatorTrial">
-          <h3>CART OPERATOR OFFER</h3>
-          <p><strong>New role:</strong> Cart Operator</p>
-          <p><strong>New pay tier:</strong> $15/lv from next shift</p>
-          <p><strong>Next loop:</strong> Bigger carts, route streaks, vehicle duty</p>
+        <div class="supervisor-dossier cart-dossier" *ngIf="isFragileMasterShift">
+          <h3>FRAGILE MASTER SHIFT</h3>
+          <p><strong>Milestone:</strong> Fragile handling mastered</p>
+          <p><strong>Next tease:</strong> Bigger cart training starts later</p>
+          <p><strong>Career target:</strong> Cart Operator at Level 75</p>
         </div>
 
         <div class="unlock-banner" *ngIf="levelUnlock || unlockedGear.length">

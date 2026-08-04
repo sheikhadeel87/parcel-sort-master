@@ -30,7 +30,7 @@ export interface LevelConfig {
   minStarsRequired?: number;
   /** Must load this many parcels onto cart during shift (e.g. level 22) */
   minCartUses?: number;
-  /** Extra salary percent for clean supervisor-style shifts */
+  /** Extra salary percent for clean accuracy-focused shifts */
   perfectAccuracyBonusPct?: number;
   /** Short story label for special career episodes */
   scenarioTag?: string;

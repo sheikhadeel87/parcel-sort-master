@@ -26,7 +26,7 @@ const UNIFORM_IDS = [
   'customer-service',
   'security-staff',
   'airline-staff',
-  'luggage-supervisor',
+  'senior-sorter-uniform',
   'helper-uniform',
   'sorting-uniform',
   'warehouse-jacket',
@@ -103,16 +103,16 @@ const WARDROBE_STYLES: Record<string, WardrobeStyle> = {
     badge: 'AIR',
     roleNote: 'Prestige airline crew fit',
   },
-  'luggage-supervisor': {
-    id: 'luggage-supervisor',
-    pose: '🛂',
-    accent: '#f97316',
+  'senior-sorter-uniform': {
+    id: 'senior-sorter-uniform',
+    pose: '🧑‍🏭',
+    accent: '#f59e0b',
     shirt: '#f8fafc',
     pants: '#111827',
     shoes: '#05070d',
     tie: '#1e3a8a',
-    badge: 'SUP',
-    roleNote: 'Promotion reward for passing Level 40',
+    badge: 'SR',
+    roleNote: 'Promotion reward for passing Level 50',
   },
   'helper-uniform': {
     id: 'helper-uniform',
@@ -220,7 +220,7 @@ export class WardrobePage implements OnInit {
   get accessoryItems(): MarketplaceItem[] {
     return MARKETPLACE_ITEMS.filter((item) =>
       ['cap', 'badge', 'headset', 'gloves', 'boots', 'vest'].includes(item.id)
-      || item.id === 'supervisor-badge'
+      || item.id === 'fragile-handler-badge'
     );
   }
 

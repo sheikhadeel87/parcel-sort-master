@@ -250,16 +250,19 @@ export function createDestinationCrate(
       fontFamily: 'Arial Black', fontSize: '25px', color: '#ffffff',
     })
     .setOrigin(0.5);
+  const labelPlate = scene.add.rectangle(0, 45, binWidth - 12, 24, colors.dark, 0.58);
+  labelPlate.setStrokeStyle(1, colors.light, 0.38);
   const label = scene.add
-    .text(0, 38, `${destination.code} · ${destination.label.toUpperCase()}`, {
+    .text(0, 45, `${destination.label.toUpperCase()}-${destination.code}`, {
       fontFamily: 'Arial Black, Arial, sans-serif',
-      fontSize: destination.label.length > 8 ? '9px' : '11px',
+      fontSize: binWidth < 90 ? '8px' : '10px',
       color: '#ffffff',
       stroke: colors.dark === 0x1e3a8a ? '#1e3a8a' : '#3b174b',
       strokeThickness: 2,
+      align: 'center',
     })
     .setOrigin(0.5);
-  container.add([shadow, plinth, body, bodyShade, rim, opening, shine, landmark, label]);
+  container.add([shadow, plinth, body, bodyShade, rim, opening, shine, landmark, labelPlate, label]);
   return container;
 }
 
