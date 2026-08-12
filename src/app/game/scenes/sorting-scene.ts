@@ -208,6 +208,11 @@ export class SortingScene extends Phaser.Scene {
         this.handleMissedParcel(entry, i);
       }
     }
+
+    // Belt drained after last parcel — flush leftover cart loads.
+    if (this.beltParcels.length === 0) {
+      this.maybeFlushCartWhenBeltDone();
+    }
   }
 
   private drawDangerZones(): void {
@@ -376,9 +381,9 @@ export class SortingScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(19);
     this.add
-      .text(x, y - height / 2 - 12, 'CART · auto-routes when full', {
+      .text(x, y - height / 2 - 12, 'CART · full or end-of-belt auto-routes', {
         fontFamily: 'Arial Black',
-        fontSize: '10px',
+        fontSize: '9px',
         color: '#9eb6d8',
       })
       .setOrigin(0.5)
@@ -424,13 +429,24 @@ export class SortingScene extends Phaser.Scene {
       delay: this.levelConfig.spawnIntervalMs,
       loop: true,
       callback: () => {
-        if (this.levelEnded || this.spawnedCount >= this.levelConfig.parcelsToSort) {
+        if (this.levelEnded || !this.shouldSpawnMore()) {
           this.spawnEvent?.remove(false);
+          this.maybeFlushCartWhenBeltDone();
           return;
         }
         this.spawnParcel();
       },
     });
+  }
+
+  /** Need `parcelsToSort` correct sorts; allow up to `maxMissed` extras so a miss doesn't soft-lock the shift. */
+  private maxSpawnBudget(): number {
+    return this.levelConfig.parcelsToSort + this.levelConfig.maxMissed;
+  }
+
+  private shouldSpawnMore(): boolean {
+    if (this.sortedCount >= this.levelConfig.parcelsToSort) return false;
+    return this.spawnedCount < this.maxSpawnBudget();
   }
 
   private startSlowMonitor(): void {
@@ -452,7 +468,7 @@ export class SortingScene extends Phaser.Scene {
   }
 
   private spawnParcel(): void {
-    if (this.spawnedCount >= this.levelConfig.parcelsToSort || this.levelEnded) return;
+    if (!this.shouldSpawnMore() || this.levelEnded) return;
     const destination = Phaser.Utils.Array.GetRandom(this.levelConfig.destinations);
     const parcel = createParcelBox(this, destination)
       .setPosition(LAYOUT.beltLeft, LAYOUT.beltY - 8)
@@ -540,7 +556,9 @@ export class SortingScene extends Phaser.Scene {
     this.emitStats();
 
     if (this.cartLoad.length >= this.vehicleStats.capacity) {
-      this.autoDeliverCart();
+      this.autoDeliverCart('full');
+    } else {
+      this.maybeFlushCartWhenBeltDone();
     }
   }
 
@@ -558,13 +576,31 @@ export class SortingScene extends Phaser.Scene {
     this.cartLabel?.setText(`${this.cartLoad.length}/${this.vehicleStats.capacity}`);
   }
 
-  /** When the cart hits capacity, send each parcel to its matching city bin. */
-  private autoDeliverCart(): void {
+  /**
+   * When no more parcels will spawn and the belt is clear, flush any leftover
+   * cart load (partial carts never hit the "full" auto-route).
+   */
+  private maybeFlushCartWhenBeltDone(): void {
+    if (this.levelEnded || this.cartDelivering) return;
+    if (this.vehicleStats.capacity <= 0 || this.cartLoad.length === 0) return;
+    if (this.shouldSpawnMore()) return;
+    if (this.beltParcels.length > 0) return;
+
+    this.autoDeliverCart('end');
+  }
+
+  /** Send each cart parcel to its matching city bin. */
+  private autoDeliverCart(reason: 'full' | 'end' = 'full'): void {
     if (this.cartDelivering || this.cartLoad.length === 0 || this.levelEnded) return;
 
     this.cartDelivering = true;
-    this.flashStatus('Cart full — auto routing!', '#fde68a');
-    showFloatingText(this, LAYOUT.cartZone.x, LAYOUT.cartZone.y - 40, 'AUTO ROUTE!', '#fbbf24');
+    if (reason === 'full') {
+      this.flashStatus('Cart full — auto routing!', '#fde68a');
+      showFloatingText(this, LAYOUT.cartZone.x, LAYOUT.cartZone.y - 40, 'AUTO ROUTE!', '#fbbf24');
+    } else {
+      this.flashStatus('Belt clear — flushing cart!', '#fde68a');
+      showFloatingText(this, LAYOUT.cartZone.x, LAYOUT.cartZone.y - 40, 'CART FLUSH!', '#fbbf24');
+    }
 
     const queue = [...this.cartLoad];
     queue.forEach(({ container }) => container.disableInteractive());
@@ -583,7 +619,10 @@ export class SortingScene extends Phaser.Scene {
         if (!destination) {
           this.returnParcelToBelt(entry.container, data);
           this.removeFromCart(entry.container);
-          if (index === queue.length - 1) this.cartDelivering = false;
+          if (index === queue.length - 1) {
+            this.cartDelivering = false;
+            this.checkShiftResolved();
+          }
           return;
         }
 
@@ -592,7 +631,8 @@ export class SortingScene extends Phaser.Scene {
         if (index === queue.length - 1) {
           this.cartDelivering = false;
           if (!this.levelEnded) {
-            this.flashStatus('Cart cleared — load again', '#79ff8b');
+            this.flashStatus(reason === 'end' ? 'Cart flushed!' : 'Cart cleared — load again', '#79ff8b');
+            this.checkShiftResolved();
           }
         }
       });
@@ -717,6 +757,7 @@ export class SortingScene extends Phaser.Scene {
 
     this.emitStats();
     this.checkLevelComplete();
+    this.maybeFlushCartWhenBeltDone();
     this.checkShiftResolved();
   }
 
@@ -798,6 +839,7 @@ export class SortingScene extends Phaser.Scene {
     );
     this.emitStats();
 
+    this.maybeFlushCartWhenBeltDone();
     this.checkShiftResolved();
   }
 
@@ -821,6 +863,7 @@ export class SortingScene extends Phaser.Scene {
   private checkShiftResolved(): void {
     if (this.levelEnded) return;
 
+    // maxMissed: 1 means 1 miss is allowed; fail on the next (missed > max).
     if (this.mistakeCount > this.levelConfig.maxMistakes) {
       this.endLevel(false, 'Too many mistakes!');
       return;
@@ -831,11 +874,17 @@ export class SortingScene extends Phaser.Scene {
       return;
     }
 
-    const allParcelsSpawned = this.spawnedCount >= this.levelConfig.parcelsToSort;
-    const noActiveParcels = this.beltParcels.length === 0 && this.cartLoad.length === 0;
-    const allAccountedFor = this.sortedCount + this.missedCount >= this.levelConfig.parcelsToSort;
+    const spawnBudgetDone = this.spawnedCount >= this.maxSpawnBudget();
+    const noBeltParcels = this.beltParcels.length === 0;
+    const noCartParcels = this.cartLoad.length === 0;
 
-    if (allParcelsSpawned && noActiveParcels && allAccountedFor && this.sortedCount < this.levelConfig.parcelsToSort) {
+    // Used full spawn budget (target + allowed misses) and still short on sorts.
+    if (
+      spawnBudgetDone &&
+      noBeltParcels &&
+      noCartParcels &&
+      this.sortedCount < this.levelConfig.parcelsToSort
+    ) {
       this.endLevel(false, 'Not enough parcels sorted!');
     }
   }
@@ -931,7 +980,7 @@ export class SortingScene extends Phaser.Scene {
     this.slowCheckEvent?.remove(false);
     this.startSlowMonitor();
 
-    if (this.spawnedCount < this.levelConfig.parcelsToSort) {
+    if (this.shouldSpawnMore()) {
       this.spawnEvent?.remove(false);
       this.startSpawning();
     }

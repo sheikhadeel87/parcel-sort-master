@@ -26,7 +26,7 @@
 
     <section class="sub-hud">
       <p class="coach-hint" [class.dismissed]="!showCoachHint" aria-live="polite">
-        {{ stats.cartCapacity > 0 ? 'Drop on CART (center) — auto-routes when full · or drag to city bins' : 'Hold a briefcase, drag down to matching bin ↓' }}
+        {{ stats.cartCapacity > 0 ? 'Drop on CART — auto-routes when full, or flushes when belt is done' : 'Hold a briefcase, drag down to matching bin ↓' }}
       </p>
       <div class="sub-stat" *ngIf="stats.timeLeftSec !== null">
         <small>TIME</small>
